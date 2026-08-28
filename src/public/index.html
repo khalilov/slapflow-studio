@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CFB runtime builder</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-size: 13px;
+        color: #1a1a1a;
+        overflow: hidden;
+      }
+      .graph-view {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        overflow: hidden;
+        cursor: grab;
+        background: #f5f6f8;
+      }
+      .graph-view.panning {
+        cursor: grabbing;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .world {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+      }
+      .edges {
+        position: absolute;
+        left: 0;
+        top: 0;
+        overflow: visible;
+      }
+      .labels,
+      .nodes {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      .node {
+        position: absolute;
+        width: 192px;
+        height: 48px;
+        box-sizing: border-box;
+        background: #fff;
+        border: 1.5px solid #cbd0d6;
+        border-radius: 8px;
+        padding: 0 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        user-select: none;
+        cursor: grab;
+      }
+      .node.selected {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 1px #2563eb;
+      }
+      .node.entry {
+        background: #ecfdf5;
+        border-color: #10b981;
+      }
+      .node.run {
+        background: #fef3c7;
+      }
+      .node-title {
+        font-weight: 600;
+        font-size: 12px;
+        color: #111827;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .node-fn {
+        font-size: 10px;
+        color: #6b7280;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .node-entry {
+        font-size: 9px;
+        font-weight: 700;
+        color: #059669;
+      }
+      .port {
+        position: absolute;
+        right: -6px;
+        width: 12px;
+        height: 12px;
+        box-sizing: border-box;
+        border-radius: 50%;
+        border: 1.5px solid #fff;
+      }
+      .port.then {
+        top: 9px;
+        background: #2563eb;
+      }
+      .port.catch {
+        top: 27px;
+        background: #dc2626;
+      }
+      .edge-label {
+        position: absolute;
+        font-family: ui-monospace, monospace;
+        font-size: 10px;
+        background: #fff;
+        padding: 1px 4px;
+        border-radius: 3px;
+        transform: translate(-50%, -100%);
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .view {
+        position: fixed;
+        z-index: 20;
+        background: #fff;
+        border: 1px solid #e2e4e8;
+        border-radius: 8px;
+        padding: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .file-view {
+        top: 12px;
+        left: 12px;
+      }
+      .run-view {
+        top: 130px;
+        left: 12px;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+      }
+      .selection-view {
+        top: 76px;
+        right: 12px;
+        max-width: 360px;
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+      }
+      .actions-view {
+        top: 12px;
+        right: 12px;
+      }
+      .hint-view {
+        position: fixed;
+        left: 12px;
+        bottom: 10px;
+        z-index: 20;
+        font-size: 11px;
+        color: #8a8f98;
+        pointer-events: none;
+        user-select: none;
+      }
+      .view h2 {
+        margin: 0 0 4px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6b7280;
+      }
+      .view button {
+        font: inherit;
+        padding: 6px 10px;
+        border: 1px solid #cbd0d6;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+      }
+      .view button:hover {
+        background: #f3f4f6;
+      }
+      .view button.primary {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+      }
+      .view button.primary:hover {
+        background: #1d4ed8;
+      }
+      .view button.danger {
+        background: #dc2626;
+        border-color: #dc2626;
+      }
+      .view input[type='text'],
+      .view select,
+      .view textarea {
+        font: inherit;
+        padding: 5px 7px;
+        border: 1px solid #cbd0d6;
+        border-radius: 6px;
+        width: 100%;
+      }
+      .view textarea {
+        resize: vertical;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .field label {
+        font-size: 11px;
+        color: #6b7280;
+      }
+      .section {
+        border-top: 1px solid #eef0f3;
+        padding-top: 10px;
+      }
+      #trace {
+        white-space: pre-wrap;
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        background: #0f172a;
+        color: #d1e0ff;
+        border-radius: 6px;
+        padding: 8px;
+        max-height: 180px;
+        overflow: auto;
+      }
+      .error {
+        color: #b91c1c;
+        font-size: 11px;
+      }
+      textarea.error,
+      input.error {
+        border-color: #dc2626;
+      }
+      .ok {
+        color: #15803d;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

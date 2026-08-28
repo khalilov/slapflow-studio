@@ -1,0 +1,40 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "cfb-runtime-builder",
+      "dependencies": {
+        "loomel": "^0.3.0",
+        "serve-static-bun": "^0.5.3",
+        "slapflow": "^1.0.2",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.3.14",
+        "prettier": "^3.6.2",
+        "typescript": "^5.9.3",
+      },
+    },
+  },
+  "packages": {
+    "@types/bun": ["@types/bun@1.4.0", "", { "dependencies": { "bun-types": "1.4.0" } }, "sha512-K+lZULY23vRgK/CfTjFIV+tyifaNdSMlPh9j+6mQ/cLfpOznLyAuzgV/JQysyECpkBQLVMSyvjlr2fBUSA9wFQ=="],
+
+    "@types/node": ["@types/node@26.4.0", "", { "dependencies": { "undici-types": "~8.3.0" } }, "sha512-faiGnoIrLH/V8cibOMEAZ8pMw6oXqSukl29ra4mN8GdaB2ZewzeaLj+INpV5N+Z1eKWzY+IzaIZH2EIR6YZRNQ=="],
+
+    "bun-types": ["bun-types@1.4.0", "", { "dependencies": { "@types/node": "*" } }, "sha512-iIKw23BspnQQYd3prITOBxeUsxBHnwzX6YJfGMuNOZzeNcMmVqzIIVGRm1l69ogaPQmb4wB6BN8mA5bE9YuC5Q=="],
+
+    "loomel": ["loomel@0.3.0", "", {}, "sha512-hOVwE6NxFGokrR6Dy6h7RvEQO3QyaKxFLgQ/p4IQOUmrNZHO+X73IyPyI5DQfDdGhOotD8HcE/G0tkXtjAqpjA=="],
+
+    "objwalk": ["objwalk@1.1.0", "", {}, "sha512-U3ANX/54oN6c1HeAf/9GIfW7nEPBJW8FKpQYDgj4vFyYE3PuCqyOvvZjzMzoc/zA+4k84uGAuycB+KUK9X5YCg=="],
+
+    "prettier": ["prettier@3.9.6", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g=="],
+
+    "serve-static-bun": ["serve-static-bun@0.5.3", "", {}, "sha512-QlfA/Z30MwZl4XXWM9KevfinJRJjzJMRK8sXABbaY06Y7KTuXtbT1n0e8qdf1PgM59mpgSh/JTUM9Jjsh0E58Q=="],
+
+    "slapflow": ["slapflow@1.0.2", "", { "dependencies": { "objwalk": "^1.1.0" } }, "sha512-uXn4vYvcN5foGsPqqIJNB6MT+63/Nj5YBOBOO9rBCrVo2w9m8mqWsUBGRWiYgIHSxajOcqv9SQNPKxc5EE2nAA=="],
+
+    "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
+
+    "undici-types": ["undici-types@8.3.0", "", {}, "sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ=="],
+  }
+}

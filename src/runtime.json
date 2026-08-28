@@ -1,0 +1,296 @@
+{
+  "entrypoints": {
+    "ev.pointerdown": "pointerdown",
+    "ev.pointermove": "pointermove",
+    "ev.pointerup": "pointerup",
+    "ev.wheel": "wheel",
+    "ev.keydown": "keydown",
+    "editor.command": "command"
+  },
+  "strategies": {
+    "pointerdown": {
+      "fn": "core.sequence",
+      "mode": "sequence",
+      "then": [
+        {
+          "strategy": "editor.hitTest"
+        },
+        {
+          "strategy": "pointerdown.start"
+        }
+      ]
+    },
+    "pointerdown.start": {
+      "fn": "core.selector",
+      "mode": "selector",
+      "then": [
+        {
+          "when": ["eq", "$context.pointer.hit.type", "port"],
+          "strategy": "start.link"
+        },
+        {
+          "when": ["eq", "$context.pointer.hit.type", "node"],
+          "strategy": "start.move"
+        },
+        {
+          "when": ["eq", "$context.pointer.hit.type", "edge"],
+          "strategy": "start.edge"
+        },
+        {
+          "strategy": "start.pan"
+        }
+      ]
+    },
+    "start.pan": {
+      "fn": "editor.startPan"
+    },
+    "start.move": {
+      "fn": "editor.startMove"
+    },
+    "start.link": {
+      "fn": "editor.startLink"
+    },
+    "start.edge": {
+      "fn": "editor.startEdge"
+    },
+    "editor.hitTest": {
+      "fn": "editor.hitTest"
+    },
+    "pointermove": {
+      "fn": "core.selector",
+      "mode": "selector",
+      "then": [
+        {
+          "when": ["eq", "$context.pointer.mode", "pan"],
+          "strategy": "do.pan"
+        },
+        {
+          "when": ["eq", "$context.pointer.mode", "move"],
+          "strategy": "do.move"
+        },
+        {
+          "when": ["eq", "$context.pointer.mode", "link"],
+          "strategy": "do.link"
+        }
+      ]
+    },
+    "do.pan": {
+      "fn": "editor.pan"
+    },
+    "do.move": {
+      "fn": "editor.moveNode"
+    },
+    "do.link": {
+      "fn": "editor.updateLink"
+    },
+    "pointerup": {
+      "fn": "core.selector",
+      "mode": "selector",
+      "then": [
+        {
+          "when": ["eq", "$context.pointer.mode", "move"],
+          "strategy": "end.move"
+        },
+        {
+          "when": ["eq", "$context.pointer.mode", "link"],
+          "strategy": "end.link"
+        },
+        {
+          "strategy": "end.reset"
+        }
+      ]
+    },
+    "end.move": {
+      "fn": "editor.endMove"
+    },
+    "end.link": {
+      "fn": "editor.endLink"
+    },
+    "end.reset": {
+      "fn": "editor.resetPointer"
+    },
+    "wheel": {
+      "fn": "editor.zoom"
+    },
+    "keydown": {
+      "fn": "editor.keydown"
+    },
+    "command": {
+      "fn": "core.selector",
+      "mode": "selector",
+      "then": [
+        {
+          "when": ["eq", "$input.name", "addNode"],
+          "strategy": "cmd.addNode"
+        },
+        {
+          "when": ["eq", "$input.name", "removeSelected"],
+          "strategy": "cmd.removeSelected"
+        },
+        {
+          "when": ["eq", "$input.name", "undo"],
+          "strategy": "cmd.undo"
+        },
+        {
+          "when": ["eq", "$input.name", "redo"],
+          "strategy": "cmd.redo"
+        },
+        {
+          "when": ["eq", "$input.name", "newProject"],
+          "strategy": "cmd.newProject"
+        },
+        {
+          "when": ["eq", "$input.name", "autoLayout"],
+          "strategy": "cmd.autoLayout"
+        },
+        {
+          "when": ["eq", "$input.name", "openProject"],
+          "strategy": "cmd.openProject",
+          "props": {
+            "project": "$input.project"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "saveProject"],
+          "strategy": "cmd.saveProject"
+        },
+        {
+          "when": ["eq", "$input.name", "exportConfig"],
+          "strategy": "cmd.exportConfig"
+        },
+        {
+          "when": ["eq", "$input.name", "selectDemo"],
+          "strategy": "cmd.selectDemo",
+          "props": {
+            "id": "$input.id"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "run"],
+          "strategy": "cmd.run",
+          "props": {
+            "entrypoint": "$input.entrypoint",
+            "input": "$input.input"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "updateNode"],
+          "strategy": "cmd.updateNode",
+          "props": {
+            "id": "$input.id",
+            "patch": "$input.patch"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "renameNode"],
+          "strategy": "cmd.renameNode",
+          "props": {
+            "from": "$input.from",
+            "to": "$input.to"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "toggleEntrypoint"],
+          "strategy": "cmd.toggleEntrypoint",
+          "props": {
+            "id": "$input.id",
+            "entrypointName": "$input.entrypointName"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "updateEdge"],
+          "strategy": "cmd.updateEdge",
+          "props": {
+            "id": "$input.id",
+            "patch": "$input.patch"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "selectEntrypoint"],
+          "strategy": "cmd.selectEntrypoint",
+          "props": {
+            "entrypointName": "$input.entrypointName"
+          }
+        },
+        {
+          "when": ["eq", "$input.name", "setRunInput"],
+          "strategy": "cmd.setRunInput",
+          "props": {
+            "value": "$input.value"
+          }
+        }
+      ]
+    },
+    "cmd.addNode": {
+      "fn": "editor.addNode"
+    },
+    "cmd.removeSelected": {
+      "fn": "editor.removeSelected"
+    },
+    "cmd.undo": {
+      "fn": "editor.undo"
+    },
+    "cmd.redo": {
+      "fn": "editor.redo"
+    },
+    "cmd.newProject": {
+      "fn": "editor.newProject"
+    },
+    "cmd.autoLayout": {
+      "fn": "editor.autoLayout"
+    },
+    "cmd.openProject": {
+      "fn": "editor.openProject"
+    },
+    "cmd.saveProject": {
+      "fn": "editor.saveProject"
+    },
+    "cmd.exportConfig": {
+      "fn": "editor.exportConfig"
+    },
+    "cmd.selectDemo": {
+      "fn": "editor.selectDemo"
+    },
+    "cmd.run": {
+      "fn": "editor.runPrototype"
+    },
+    "cmd.updateNode": {
+      "fn": "editor.updateNode"
+    },
+    "cmd.renameNode": {
+      "fn": "editor.renameNode"
+    },
+    "cmd.toggleEntrypoint": {
+      "fn": "editor.toggleEntrypoint"
+    },
+    "cmd.updateEdge": {
+      "fn": "editor.updateEdge"
+    },
+    "cmd.selectEntrypoint": {
+      "fn": "editor.selectEntrypoint"
+    },
+    "cmd.setRunInput": {
+      "fn": "editor.setRunInput"
+    }
+  },
+  "events": {
+    "[dom] .graph-view:pointerdown": {
+      "entrypoint": "ev.pointerdown"
+    },
+    "[dom] *:pointermove": {
+      "entrypoint": "ev.pointermove"
+    },
+    "[dom] *:pointerup": {
+      "entrypoint": "ev.pointerup"
+    },
+    "[dom] .graph-view:wheel": {
+      "entrypoint": "ev.wheel"
+    },
+    "[dom] *:keydown": {
+      "entrypoint": "ev.keydown"
+    },
+    "[bus] editor.command": {
+      "entrypoint": "editor.command"
+    }
+  }
+}
