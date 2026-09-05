@@ -1,0 +1,160 @@
+import { nanoid } from 'nanoid'
+import { H_GAP, NODE_H, NODE_W, V_GAP, snap } from '~/graph/layout'
+import { type GraphModel, type GraphTree, type TreeEdge, type TreeLabel, type TreeNode } from '~/types'
+
+type LayoutNode = { node: TreeNode; depth: number }
+type Layout = { nodes: LayoutNode[]; levels: Map<number, { min: number; max: number }> }
+
+export const layoutTree = (graph: GraphModel): GraphTree => {
+  const next = new Map<string, { then: GraphModel['edges']; catch: GraphModel['edges'] }>()
+  const incoming = new Set<string>()
+  const childrenById = new Map<string, TreeNode[]>()
+  const byId = new Map(graph.nodes.map((node) => [node.id, node]))
+  const nodes: Record<string, TreeNode> = {}
+  const edges: Record<string, TreeEdge> = {}
+  const labels: GraphTree['labels'] = {}
+  let roots: GraphModel['nodes'] = []
+  let cursorY = 0
+
+  const levelsFor = (layoutNodes: LayoutNode[]): Layout['levels'] => {
+    const levels: Layout['levels'] = new Map()
+
+    for (const { node, depth } of layoutNodes) {
+      const level = levels.get(depth)
+
+      levels.set(depth, {
+        min: Math.min(level?.min ?? Infinity, node.y),
+        max: Math.max(level?.max ?? -Infinity, node.y),
+      })
+    }
+    return levels
+  }
+
+  const place = (node: TreeNode): Layout => {
+    const children = childrenById.get(node.id) ?? []
+    const placed: LayoutNode[] = []
+    let levels: Layout['levels'] = new Map()
+
+    for (const child of children) {
+      const layout = place(child)
+      let offset = 0
+
+      if (placed.length > 0) {
+        offset = Math.max(
+          ...[...layout.levels].map(([depth, level]) => {
+            const occupied = levels.get(depth + 1)
+
+            return occupied ? occupied.max + NODE_H + V_GAP - level.min : 0
+          })
+        )
+      }
+      for (const item of layout.nodes) {
+        item.node.y += offset
+        placed.push({ node: item.node, depth: item.depth + 1 })
+      }
+      levels = levelsFor(placed)
+    }
+
+    if (children.length > 0) {
+      const center = snap((children[0]!.y + children.at(-1)!.y) / 2)
+
+      for (const { node: child } of placed) {
+        child.y = snap(child.y - center)
+      }
+    }
+    node.y = 0
+
+    const layoutNodes = [{ node, depth: 0 }, ...placed]
+
+    return { nodes: layoutNodes, levels: levelsFor(layoutNodes) }
+  }
+
+  const visit = (sourceId: string, path: Set<string>, depth: number): TreeNode | undefined => {
+    const source = byId.get(sourceId)
+
+    if (!source) {
+      return undefined
+    }
+    const treeId = nanoid()
+    const node: TreeNode = {
+      ...source,
+      id: treeId,
+      originalId: sourceId,
+      x: depth * (NODE_W + H_GAP),
+      siblings: [],
+    }
+    const branch = new Set(path)
+    const children: TreeNode[] = []
+
+    nodes[treeId] = node
+    childrenById.set(treeId, children)
+    branch.add(sourceId)
+
+    for (const kind of ['then', 'catch'] as const) {
+      let index = 0
+
+      for (const sourceEdge of next.get(sourceId)?.[kind] ?? []) {
+        const childId = sourceEdge.to
+
+        if (!branch.has(childId)) {
+          const child = visit(childId, branch, depth + 1)
+
+          if (child) {
+            const id = `${kind}:${treeId}:${index}`
+            const edge: TreeEdge = {
+              ...sourceEdge,
+              id,
+              from: treeId,
+              to: child.id,
+              index,
+              siblings: [],
+            }
+            const label: TreeLabel = { id, edgeId: id, siblings: [] }
+
+            edges[id] = edge
+            labels[id] = label
+            node.siblings.push(edge, label)
+            child.siblings.push(edge, label)
+            edge.siblings.push(node, child, label)
+            label.siblings.push(node, child, edge)
+            children.push(child)
+            index += 1
+          }
+        }
+      }
+    }
+    return node
+  }
+
+  for (const edge of graph.edges) {
+    const entry = next.get(edge.from) ?? { then: [], catch: [] }
+    entry[edge.kind].push(edge)
+    next.set(edge.from, entry)
+    incoming.add(edge.to)
+  }
+
+  roots = graph.nodes.filter(
+    (node) => node.entrypointNames.length > 0 || node.busEntrypoints.length > 0 || !incoming.has(node.id)
+  )
+  if (roots.length === 0) {
+    roots = graph.nodes
+  }
+
+  for (const root of roots) {
+    const rootNode = visit(root.id, new Set(), 0)
+
+    if (rootNode) {
+      const layout = place(rootNode)
+      const minY = Math.min(...layout.nodes.map(({ node }) => node.y))
+      const maxY = Math.max(...layout.nodes.map(({ node }) => node.y))
+      const offset = cursorY - minY
+
+      for (const { node } of layout.nodes) {
+        node.y = snap(node.y + offset)
+      }
+      cursorY = snap(maxY + offset + NODE_H + V_GAP)
+    }
+  }
+
+  return { nodes, edges, labels }
+}

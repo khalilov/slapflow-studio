@@ -33,7 +33,7 @@ Set `PORT` to change the port. `bun build` only builds (no server),
 
 ```ts
 type Project = {
-  config: BehaviorConfig   // what goes to createBehaviorRunner / createChainBehavior
-  layout: Record<string, { x: number; y: number }>  // canvas positions, not part of config
+  config: BehaviorConfig // what goes to createBehaviorRunner / createChainBehavior
+  layout: Record<string, { x: number; y: number }> // canvas positions, not part of config
 }
 ```

@@ -1,17 +1,29 @@
-import {
-  type Config,
-  type ConditionExpression,
-  type Mode,
-  type Props,
-  type RunResult,
-  type Strategy,
-  type ValidationResult,
-} from 'slapflow'
+import { type App } from 'loomel'
+import { type Bus, type Config, type ConditionExpression, type Props, type Strategy } from 'slapflow'
 
-export type RunOutcome = {
-  validation: ValidationResult
-  result?: RunResult<Record<string, unknown>>
-  error?: unknown
+export type Context = {
+  graph: GraphModel
+  layout: App<HTMLElement>
+  view: Record<string, App<HTMLElement>>
+  camera: { x: number; y: number; zoom: number }
+  bus: Bus
+  drag?: { active: boolean; startX: number; startY: number; camX: number; camY: number }
+  nodeDrag?: { nodeId: string; startX: number; startY: number; nodeX: number; nodeY: number }
+  selectedNodeId?: string
+  tree?: GraphTree
+  graphView?: {
+    root: App<HTMLElement>
+    world: App<HTMLElement>
+    edges: SVGSVGElement
+    labels: App<HTMLElement>
+    nodes: App<HTMLElement>
+  }
+}
+
+export type EditorCommand = { type: 'command'; name: string }
+
+export type EditorBusEvents = {
+  'editor.command': EditorCommand
 }
 
 export type EdgeKind = 'then' | 'catch'
@@ -25,6 +37,7 @@ export type GraphConfig = Config & { events?: Record<string, BusBinding> }
 
 export type GraphNode = {
   id: string
+  originalId?: string
   x: number
   y: number
   entrypointNames: string[]
@@ -48,59 +61,25 @@ export type GraphModel = {
   events?: Record<string, BusBinding>
 }
 
-export type Selection = { type: 'node'; id: string } | { type: 'edge'; id: string } | null
+export type TreeItem = {
+  id: string
+  siblings: TreeItem[]
+  update?: () => void
+}
 
-export type RunPath = {
-  nodes: Set<string>
-  edges: Set<string>
-} | null
+export type TreeNode = GraphNode & TreeItem
+export type TreeEdge = GraphEdge & TreeItem
+export type TreeLabel = TreeItem & { edgeId: string }
+
+export type GraphTree = {
+  nodes: Record<string, TreeNode>
+  edges: Record<string, TreeEdge>
+  labels: Record<string, TreeLabel>
+}
 
 export type Project = {
   config: Config
   layout: Record<string, { x: number; y: number }>
-}
-
-export type Hit =
-  | { type: 'node'; id: string }
-  | { type: 'port'; nodeId: string; kind: EdgeKind }
-  | { type: 'edge'; id: string }
-  | { type: 'background' }
-
-export type PointerState = {
-  mode: 'none' | 'pan' | 'move' | 'link'
-  hit: Hit | null
-  startX: number
-  startY: number
-  startViewX: number
-  startViewY: number
-  startNodeX: number
-  startNodeY: number
-  nodeId: string | null
-  linkKind: EdgeKind | null
-  linkTarget: { x: number; y: number } | null
-  moved: boolean
-}
-
-export type EditorState = {
-  graph: GraphModel
-  selection: Selection
-  runPath: RunPath
-  runOutcome: RunOutcome | null
-  selectedEntrypoint: string
-  runInput: string
-  view: { x: number; y: number; zoom: number }
-  pointer: PointerState
-  history: { past: GraphModel[]; future: GraphModel[] }
-  needsRender: boolean
-}
-
-export type NodePatch = {
-  fn?: string
-  mode?: Mode | null
-  terminal?: boolean
-  description?: string
-  when?: ConditionExpression | null
-  props?: Props | null
 }
 
 export type PointerInput = {
@@ -113,36 +92,4 @@ export type WheelInput = {
   x: number
   y: number
   deltaY: number
-}
-
-export type KeyInput = {
-  key: string
-  metaKey: boolean
-  ctrlKey: boolean
-  shiftKey: boolean
-}
-
-export type EditorCmd =
-  | { type: 'cmd'; name: 'addNode' }
-  | { type: 'cmd'; name: 'removeSelected' }
-  | { type: 'cmd'; name: 'undo' }
-  | { type: 'cmd'; name: 'redo' }
-  | { type: 'cmd'; name: 'newProject' }
-  | { type: 'cmd'; name: 'autoLayout' }
-  | { type: 'cmd'; name: 'openProject'; project: Project }
-  | { type: 'cmd'; name: 'saveProject' }
-  | { type: 'cmd'; name: 'exportConfig' }
-  | { type: 'cmd'; name: 'selectDemo'; id: string }
-  | { type: 'cmd'; name: 'run'; entrypoint: string; input: string }
-  | { type: 'cmd'; name: 'updateNode'; id: string; patch: NodePatch }
-  | { type: 'cmd'; name: 'renameNode'; from: string; to: string }
-  | { type: 'cmd'; name: 'toggleEntrypoint'; id: string; entrypointName: string }
-  | { type: 'cmd'; name: 'updateEdge'; id: string; patch: { when?: unknown; props?: unknown } }
-  | { type: 'cmd'; name: 'selectEntrypoint'; entrypointName: string }
-  | { type: 'cmd'; name: 'setRunInput'; value: string }
-
-export type EditorBusEvents = {
-  'editor.command': EditorCmd
-  'slapflow.run.finished': Record<string, unknown>
-  'slapflow.run.failed': Record<string, unknown>
 }

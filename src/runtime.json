@@ -1,296 +1,136 @@
 {
   "entrypoints": {
-    "ev.pointerdown": "pointerdown",
-    "ev.pointermove": "pointermove",
-    "ev.pointerup": "pointerup",
-    "ev.wheel": "wheel",
-    "ev.keydown": "keydown",
-    "editor.command": "command"
+    "mount": "mount",
+    "editor.command": "editor.command",
+    "ui.command": "ui.command",
+    "graph.pan-start": "graph.pan-start",
+    "graph.pan-move": "graph.pan-move",
+    "graph.pan-end": "graph.pan-end",
+    "graph.zoom": "graph.zoom"
+  },
+  "guards": {
+    "has-layout": ["truthy", "$context.layout"],
+    "no-layout": ["falsy", "$context.layout"],
+    "has-view-file": ["truthy", "$context.view.file"],
+    "no-view-file": ["falsy", "$context.view.file"],
+    "has-view-actions": ["truthy", "$context.view.actions"],
+    "no-view-actions": ["falsy", "$context.view.actions"],
+    "has-view-run": ["truthy", "$context.view.run"],
+    "no-view-run": ["falsy", "$context.view.run"],
+    "has-view-selection": ["truthy", "$context.view.selection"],
+    "no-view-selection": ["falsy", "$context.view.selection"],
+    "has-view-graph": ["truthy", "$context.view.graph"],
+    "no-view-graph": ["falsy", "$context.view.graph"]
   },
   "strategies": {
-    "pointerdown": {
+    "mount": {
       "fn": "core.sequence",
       "mode": "sequence",
-      "then": [
-        {
-          "strategy": "editor.hitTest"
-        },
-        {
-          "strategy": "pointerdown.start"
-        }
-      ]
+      "then": ["create.layout", "create.graph-view"]
     },
-    "pointerdown.start": {
+    "create.graph-view": {
+      "fn": "createViewGraph",
+      "then": ["cmd.graph.build-tree"],
+      "when": ["and", ["guard", "has-layout"], ["guard", "no-view-graph"]]
+    },
+    "create.layout": {
+      "fn": "createLayout",
+      "then": ["create.file-view", "create.view-actions", "create.view-selection", "create.view-run"],
+      "when": ["guard", "no-layout"]
+    },
+    "create.file-view": {
+      "fn": "createViewFile",
+      "when": ["and", ["guard", "has-layout"], ["guard", "no-view-file"]]
+    },
+    "create.view-actions": {
+      "fn": "createViewActions",
+      "when": ["and", ["guard", "has-layout"], ["guard", "no-view-actions"]]
+    },
+    "create.view-run": {
+      "fn": "createViewRun",
+      "when": ["and", ["guard", "has-layout"], ["guard", "no-view-run"]]
+    },
+    "create.view-selection": {
+      "fn": "createViewSelection",
+      "when": ["and", ["guard", "has-layout"], ["guard", "no-view-selection"]]
+    },
+    "ui.command": {
+      "fn": "commandSubmit"
+    },
+    "editor.command": {
       "fn": "core.selector",
       "mode": "selector",
+      "then": ["cmd.file.new", "cmd.file.open", "cmd.file.export"]
+    },
+    "cmd.file.new": {
+      "fn": "file.new",
+      "then": ["cmd.graph.build-tree"],
+      "when": ["eq", "$input.name", "command.file.new"]
+    },
+    "cmd.file.open": {
+      "fn": "file.open",
+      "props": { "original": "$input.original", "config": "$input.config" },
+      "then": ["cmd.graph.build-tree"],
+      "when": ["eq", "$input.name", "command.file.open"]
+    },
+    "cmd.file.export": {
+      "fn": "file.export",
+      "when": ["eq", "$input.name", "command.file.export"]
+    },
+    "graph.pan-start": {
+      "fn": "panStart"
+    },
+    "graph.pan-move": {
+      "fn": "panMove",
+      "then": ["cmd.graph.update-transform"]
+    },
+    "graph.pan-end": {
+      "fn": "panEnd"
+    },
+    "graph.zoom": {
+      "fn": "zoomGraph",
+      "then": ["cmd.graph.update-transform"]
+    },
+    "cmd.graph.build-tree": {
+      "fn": "buildTree",
       "then": [
-        {
-          "when": ["eq", "$context.pointer.hit.type", "port"],
-          "strategy": "start.link"
-        },
-        {
-          "when": ["eq", "$context.pointer.hit.type", "node"],
-          "strategy": "start.move"
-        },
-        {
-          "when": ["eq", "$context.pointer.hit.type", "edge"],
-          "strategy": "start.edge"
-        },
-        {
-          "strategy": "start.pan"
-        }
+        "cmd.graph.render-nodes",
+        "cmd.graph.render-edges",
+        "cmd.graph.render-labels",
+        "cmd.graph.update-transform"
       ]
     },
-    "start.pan": {
-      "fn": "editor.startPan"
+    "cmd.graph.render-nodes": {
+      "fn": "renderNodes"
     },
-    "start.move": {
-      "fn": "editor.startMove"
+    "cmd.graph.render-edges": {
+      "fn": "renderEdges"
     },
-    "start.link": {
-      "fn": "editor.startLink"
+    "cmd.graph.render-labels": {
+      "fn": "renderLabels"
     },
-    "start.edge": {
-      "fn": "editor.startEdge"
-    },
-    "editor.hitTest": {
-      "fn": "editor.hitTest"
-    },
-    "pointermove": {
-      "fn": "core.selector",
-      "mode": "selector",
-      "then": [
-        {
-          "when": ["eq", "$context.pointer.mode", "pan"],
-          "strategy": "do.pan"
-        },
-        {
-          "when": ["eq", "$context.pointer.mode", "move"],
-          "strategy": "do.move"
-        },
-        {
-          "when": ["eq", "$context.pointer.mode", "link"],
-          "strategy": "do.link"
-        }
-      ]
-    },
-    "do.pan": {
-      "fn": "editor.pan"
-    },
-    "do.move": {
-      "fn": "editor.moveNode"
-    },
-    "do.link": {
-      "fn": "editor.updateLink"
-    },
-    "pointerup": {
-      "fn": "core.selector",
-      "mode": "selector",
-      "then": [
-        {
-          "when": ["eq", "$context.pointer.mode", "move"],
-          "strategy": "end.move"
-        },
-        {
-          "when": ["eq", "$context.pointer.mode", "link"],
-          "strategy": "end.link"
-        },
-        {
-          "strategy": "end.reset"
-        }
-      ]
-    },
-    "end.move": {
-      "fn": "editor.endMove"
-    },
-    "end.link": {
-      "fn": "editor.endLink"
-    },
-    "end.reset": {
-      "fn": "editor.resetPointer"
-    },
-    "wheel": {
-      "fn": "editor.zoom"
-    },
-    "keydown": {
-      "fn": "editor.keydown"
-    },
-    "command": {
-      "fn": "core.selector",
-      "mode": "selector",
-      "then": [
-        {
-          "when": ["eq", "$input.name", "addNode"],
-          "strategy": "cmd.addNode"
-        },
-        {
-          "when": ["eq", "$input.name", "removeSelected"],
-          "strategy": "cmd.removeSelected"
-        },
-        {
-          "when": ["eq", "$input.name", "undo"],
-          "strategy": "cmd.undo"
-        },
-        {
-          "when": ["eq", "$input.name", "redo"],
-          "strategy": "cmd.redo"
-        },
-        {
-          "when": ["eq", "$input.name", "newProject"],
-          "strategy": "cmd.newProject"
-        },
-        {
-          "when": ["eq", "$input.name", "autoLayout"],
-          "strategy": "cmd.autoLayout"
-        },
-        {
-          "when": ["eq", "$input.name", "openProject"],
-          "strategy": "cmd.openProject",
-          "props": {
-            "project": "$input.project"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "saveProject"],
-          "strategy": "cmd.saveProject"
-        },
-        {
-          "when": ["eq", "$input.name", "exportConfig"],
-          "strategy": "cmd.exportConfig"
-        },
-        {
-          "when": ["eq", "$input.name", "selectDemo"],
-          "strategy": "cmd.selectDemo",
-          "props": {
-            "id": "$input.id"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "run"],
-          "strategy": "cmd.run",
-          "props": {
-            "entrypoint": "$input.entrypoint",
-            "input": "$input.input"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "updateNode"],
-          "strategy": "cmd.updateNode",
-          "props": {
-            "id": "$input.id",
-            "patch": "$input.patch"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "renameNode"],
-          "strategy": "cmd.renameNode",
-          "props": {
-            "from": "$input.from",
-            "to": "$input.to"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "toggleEntrypoint"],
-          "strategy": "cmd.toggleEntrypoint",
-          "props": {
-            "id": "$input.id",
-            "entrypointName": "$input.entrypointName"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "updateEdge"],
-          "strategy": "cmd.updateEdge",
-          "props": {
-            "id": "$input.id",
-            "patch": "$input.patch"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "selectEntrypoint"],
-          "strategy": "cmd.selectEntrypoint",
-          "props": {
-            "entrypointName": "$input.entrypointName"
-          }
-        },
-        {
-          "when": ["eq", "$input.name", "setRunInput"],
-          "strategy": "cmd.setRunInput",
-          "props": {
-            "value": "$input.value"
-          }
-        }
-      ]
-    },
-    "cmd.addNode": {
-      "fn": "editor.addNode"
-    },
-    "cmd.removeSelected": {
-      "fn": "editor.removeSelected"
-    },
-    "cmd.undo": {
-      "fn": "editor.undo"
-    },
-    "cmd.redo": {
-      "fn": "editor.redo"
-    },
-    "cmd.newProject": {
-      "fn": "editor.newProject"
-    },
-    "cmd.autoLayout": {
-      "fn": "editor.autoLayout"
-    },
-    "cmd.openProject": {
-      "fn": "editor.openProject"
-    },
-    "cmd.saveProject": {
-      "fn": "editor.saveProject"
-    },
-    "cmd.exportConfig": {
-      "fn": "editor.exportConfig"
-    },
-    "cmd.selectDemo": {
-      "fn": "editor.selectDemo"
-    },
-    "cmd.run": {
-      "fn": "editor.runPrototype"
-    },
-    "cmd.updateNode": {
-      "fn": "editor.updateNode"
-    },
-    "cmd.renameNode": {
-      "fn": "editor.renameNode"
-    },
-    "cmd.toggleEntrypoint": {
-      "fn": "editor.toggleEntrypoint"
-    },
-    "cmd.updateEdge": {
-      "fn": "editor.updateEdge"
-    },
-    "cmd.selectEntrypoint": {
-      "fn": "editor.selectEntrypoint"
-    },
-    "cmd.setRunInput": {
-      "fn": "editor.setRunInput"
+    "cmd.graph.update-transform": {
+      "fn": "updateTransform"
     }
   },
   "events": {
-    "[dom] .graph-view:pointerdown": {
-      "entrypoint": "ev.pointerdown"
-    },
-    "[dom] *:pointermove": {
-      "entrypoint": "ev.pointermove"
-    },
-    "[dom] *:pointerup": {
-      "entrypoint": "ev.pointerup"
-    },
-    "[dom] .graph-view:wheel": {
-      "entrypoint": "ev.wheel"
-    },
-    "[dom] *:keydown": {
-      "entrypoint": "ev.keydown"
-    },
     "[bus] editor.command": {
       "entrypoint": "editor.command"
+    },
+    "[dom] [data-type=\"command\"]:click": {
+      "entrypoint": "ui.command"
+    },
+    "[dom] .graph-view:pointerdown": {
+      "entrypoint": "graph.pan-start"
+    },
+    "[dom] *:pointermove": {
+      "entrypoint": "graph.pan-move"
+    },
+    "[dom] *:pointerup": {
+      "entrypoint": "graph.pan-end"
+    },
+    "[dom] .graph-view:wheel": {
+      "entrypoint": "graph.zoom"
     }
   }
 }

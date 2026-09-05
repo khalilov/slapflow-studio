@@ -1,12 +1,21 @@
 import Bun, { type BuildOutput, type Server } from 'bun'
 import { cp, rm } from 'node:fs/promises'
+import postcss from 'postcss'
+import tailwindcss from '@tailwindcss/postcss'
 import ServeStatic from 'serve-static-bun'
 
 const buildOnly = process.argv.includes('--build-only')
 
+const compileStyles = async (): Promise<void> => {
+  const input = await Bun.file('./src/styles.css').text()
+  const result = await postcss([tailwindcss()]).process(input, { from: './src/styles.css' })
+  await Bun.write('./build/app.css', result.css)
+}
+
 const build = async (): Promise<BuildOutput> => {
   await rm('./build', { recursive: true, force: true })
   await cp('./src/public', './build', { recursive: true })
+  await compileStyles()
   const result = await Bun.build({
     outdir: './build',
     entrypoints: ['./src/app.ts'],

@@ -1,0 +1,14 @@
+{
+  "file": {
+    "new": "New",
+    "open": "Open",
+    "export": "Export",
+    "run": "Run"
+  },
+  "actions": {
+    "layout": "Auto-layout",
+    "add": "Add",
+    "undo": "Undo",
+    "redo": "Redo"
+  }
+}

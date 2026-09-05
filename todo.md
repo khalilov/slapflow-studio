@@ -1,42 +1,45 @@
-# Рефактор: CFB-графы + loomel + сетка
+# Todo: slapflow-studio
 
-Цель: переложить логику редактора на CFB-граф (догфудинг), рендерить через loomel/DOM,
-добавить дискретную привязку к точечной сетке.
+Цель: визуальный билдер `runtime.json` для slapflow — стратегии как ноды, `then`/`catch` как рёбра. Загрузить/собрать/прототипировать граф, экспортировать чистый конфиг.
 
-Решения:
-- Логика редактора — фиксированный встроенный `BehaviorConfig` (`editor.*`), самохостинг — отдельный шаг.
-- Панель переводится на loomel в этой же итерации.
-- Гибрид раннера: `runSync` для pointer/wheel/keydown, `run` для `cmd.run`.
+## Конечная спецификация (target)
 
-## Фаза 0 — модель
+- **View**: canvas-граф; нода = стратегия (`fn` в тайтле, `id` мелочью), entrypoint-ноды помечены. Слои: edges (SVG) / labels / nodes.
+- **Navigate**: пан пустого поля (drag), зум колесом вокруг курсора, fit-to-view при загрузке.
+- **Edit**:
+  - Добавить ноду (из меню стратегий / пустую).
+  - Перетаскивать ноду; снап к сетке.
+  - Создать ребро: тянуть из порта `then`/`catch` к другой ноде.
+  - Выделить/редактировать ноду и ребро: `fn`, `mode`, `terminal`, `when`, `props`, entrypoints.
+  - Удалить ноду/ребро.
+- **Undo/redo**: ⌘Z / ⇧⌘Z (история графа).
+- **Run (прототип)**: выбрать entrypoint, задать input JSON, Run — подсветить исполненный путь, показать результат, провалидировать конфиг. Заглушки-функции для симуляции.
+- **Persist**: Save (`.json` `{config, layout}`), Open, Export (чистый `BehaviorConfig`).
 
-- [ ] `src/model.ts`: `GAP = 24`, `NODE_W` 190→192, `NODE_H` 46→48, autolayout `gapX` 90→96, `gapY` 70→72.
+## Сделано (baseline после чистки)
 
-## Фаза 1 — движок-ядро
+- Рендер графа: `buildTree` → `renderNodes`/`renderEdges`/`renderLabels`, компактная рекурсивная раскладка дерева с клонами (`layoutTree` + `originalId`), скруглённые изломы рёбер (`edgeRoute`/`roundedPath`), порты `in`/`then`/`catch`.
+- Навигация: `graph.pan-*` + `graph.zoom` + `cmd.graph.update-transform`; `fitToView`.
+- Точечная сетка с шагом `GAP`; ноды и labels позиционируются через `transform`.
+- Базовое выделение ноды кликом: визуальная рамка и данные стратегии в консоли.
+- File-меню: `file.new`/`file.open`/`file.export` (`parseGraph`/`serializeGraph`/`handleFileChange`/`saveAsFile`).
+- Удалён legacy-слой (editing/history/project/saveProject/ui + helpers + `EditorState` и др. типы, `runtime.legacy.json`).
 
-- [ ] `EditorState` (context): `{ graph, selection, runPath, runOutcome, view, pointer, history, ... }`.
-- [ ] `dispatch(event)` → `runner.run('dispatch', state, event)`; `runSync` для pointer/wheel/keydown, `run` только для `cmd.run`.
-- [ ] `src/editorConfig.ts` — граф логики редактора: корневой `dispatch` (selector по `$input.type`) + ветви pointerdown/move/up/wheel/keydown/cmd.
-- [ ] `src/editorActions.ts` — слой эффектов: `hitTest`, `setMode`, `snapMove`, `pan`, `zoom`, `undo/redo`, CRUD-команды, `render`. Ветвление — в графе, экшены только мутируют context и рендерят.
+## Дальше (порядок)
 
-## Фаза 2 — рендер loomel + DOM
+- [ ] **Add node**: вернуть `addNode` в `graph/ops.ts` + экшен `cmd.add-node` + меню нод (список стратегий). Handles `originalId`↔`id` при клонировании.
+- [ ] **Selection + edit ноды**: `selection-view` — форма (`fn`, `mode`, `terminal`, `when`, `props`, entrypoints), клик по ноде.
+- [x] **Drag ноды**: перенос + снап; обновляются только нода и связанные с ней рёбра/labels.
+- [ ] **Создание рёбер**: drag из порта `then`/`catch` → target; `addEdge`/`removeEdge`.
+- [ ] **Undo/redo**: история `GraphModel` (past/future), ⌘Z/⇧⌘Z.
+- [ ] **Run**: entrypoint-селектор + input JSON + запуск цепочки, подсветка пути (`runPath`), валидация; заглушки для симуляции.
+- [ ] **SaveProject**: `toProject`-подобный хелпер + `file.save` (сейчас только new/open/export).
 
-- [ ] `src/GraphView.ts` → `#world` (CSS transform translate/scale) + node divs (loomel) + SVG-слой рёбер (нативный `createElementNS`, loomel умеет только HTMLElement) + `#grid` overlay (screen-space: `background-size: GAP*zoom`, `background-position: view.x view.y`).
-- [ ] Хит-тест через `e.target.closest` + `data-*` атрибуты; удалить `hitPort/hitNode/hitEdge/distanceToSegment/curve/arrowhead/truncate`.
-- [ ] Снап в `doMoveSnap` и при создании ноды: `Math.round(v / GAP) * GAP`.
+## Открытые вопросы
 
-## Фаза 3 — панель
-
-- [ ] `src/panel.ts` → loomel; кнопки эмитят `cmd.*` в `dispatch` вместо `PanelHandlers`.
-
-## Фаза 4 — сборка
-
-- [ ] `src/app.ts`: wiring, клавиатура через dispatch, удаление canvas-рендера.
+- Порядок отображения `when`/`mode`/`terminal` в ноду-баджи (см. обсуждение).
+- Точная семантика «join-нод задаёт пространство» (разнёсенность веток, `dy` до 240px) требует отдельного решения.
 
 ## Не трогаем
 
-- `src/run.ts`, `src/demos/*`, формат проекта (`{ config, layout }`).
-
-## Потом
-
-- Самохостинг: редактирование графа логики самого редактора в редакторе.
+- `parseGraph` / `serializeGraph` — стабильная пара загрузки/экспорта.
