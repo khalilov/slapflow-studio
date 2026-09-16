@@ -6,6 +6,7 @@ test('layoutTree builds a compact tree with linked siblings', () => {
   const graph: GraphModel = {
     nodes: ['root', 'left', 'right'].map((id) => ({
       id,
+      kind: 'strategy' as const,
       x: 0,
       y: 0,
       entrypointNames: id === 'root' ? ['start'] : [],
@@ -34,6 +35,7 @@ test('layoutTree packs shallow branches into deeper empty space', () => {
   const graph: GraphModel = {
     nodes: ids.map((id) => ({
       id,
+      kind: 'strategy' as const,
       x: 0,
       y: 0,
       entrypointNames: id === 'root' ? ['start'] : [],

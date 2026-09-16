@@ -1,32 +1,31 @@
-import { type Action } from 'slapflow'
 import { set } from 'objwalk'
+import { type Action } from 'slapflow'
+import { cn } from '~/helpers/cn'
+import { nodeRef } from '~/helpers/graph/nodeRef'
 import { type Context, type PointerInput } from '~/types'
 
 export const panStart: Action<Context> = ({ context, input }) => {
   const { x, y, target } = input as PointerInput
+  const { camera, playground, selectedNodeId, tree } = context
   const nodeEl = target instanceof Element ? target.closest<HTMLElement>('[data-node-id]') : null
   const nodeId = nodeEl?.dataset.nodeId
 
-  if (nodeId && context.tree) {
-    const node = context.tree.nodes[nodeId]
-    if (node) {
-      const selected = context.selectedNodeId ? context.tree.nodes[context.selectedNodeId] : undefined
+  if (nodeId && tree) {
+    const node = tree.nodes[nodeId]
 
-      context.selectedNodeId = nodeId
+    if (node) {
+      const selected = selectedNodeId ? tree.nodes[selectedNodeId] : undefined
+
+      set(context, 'selectedNodeId', nodeId)
+      set(context, 'selected', { kind: node.kind, ref: nodeRef(node) })
       selected?.update?.()
+      set(context, 'dragging', { nodeId, startX: x, startY: y, nodeX: node.x, nodeY: node.y })
       node.update?.()
-      console.info('selected node', { id: node.originalId ?? node.id, strategy: node.strategy })
-      set(context, 'nodeDrag', { nodeId, startX: x, startY: y, nodeX: node.x, nodeY: node.y })
       return
     }
   }
 
-  if (context.selectedNodeId && context.tree) {
-    const selected = context.tree.nodes[context.selectedNodeId]
-
-    context.selectedNodeId = undefined
-    selected?.update?.()
-  }
-
-  set(context, 'drag', { active: true, startX: x, startY: y, camX: context.camera.x, camY: context.camera.y })
+  playground?.root.set({ className: cn(['playground.base', 'playground._panning']) })
+  set(context, 'drag', { active: true, startX: x, startY: y, camX: camera.x, camY: camera.y })
+  return { type: 'skip', reason: 'pan' }
 }

@@ -4,17 +4,18 @@
   "author": "Sergey Khalilov<sergey.khalilov@gmail.com>",
   "type": "module",
   "scripts": {
-    "start": "bun build.ts",
-    "build": "bun build.ts --build-only",
+    "serve": "bun serve.ts",
+    "build": "bun build.ts --watch",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "check": "prettier --check ."
   },
   "dependencies": {
-    "loomel": "^0.5.0",
+    "@elysiajs/static": "^1.4.10",
+    "elysia": "^1.4.30",
+    "loomel": "^0.7.2",
     "nanoid": "^6.0.1",
-    "serve-static-bun": "^0.5.3",
-    "slapflow": "^1.2.2"
+    "slapflow": "^1.2.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",

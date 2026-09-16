@@ -14,16 +14,16 @@
   .panel {
     @apply fixed z-20 flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-md;
   }
-  .file-view {
+  .panel--file {
     @apply left-3 top-3;
   }
-  .actions-view {
+  .panel--actions {
     @apply right-3 top-3;
   }
-  .run-view {
+  .panel--run {
     @apply left-3 top-[130px] max-h-[calc(100vh-150px)] overflow-y-auto;
   }
-  .selection-view {
+  .panel--selection {
     @apply right-3 top-[76px] max-w-[360px] max-h-[calc(100vh-100px)] overflow-y-auto;
   }
   .panel h2 {
@@ -51,15 +51,19 @@
     @apply fixed inset-0 z-[1] overflow-hidden bg-[#f5f6f8];
     background-image: radial-gradient(circle, #cbd0d6 1px, transparent 1.5px);
     background-size: 24px 24px;
+    cursor: grab;
   }
-  .world {
+  .graph-view--panning {
+    cursor: grabbing;
+  }
+  .graph-view-world {
     @apply absolute left-0 top-0;
   }
-  .edges {
+  .graph-view-edges {
     @apply absolute left-0 top-0 overflow-visible;
   }
-  .labels,
-  .nodes {
+  .graph-view-labels,
+  .graph-view-nodes {
     @apply absolute left-0 top-0;
   }
   .node {
@@ -74,13 +78,25 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    cursor: grab;
     user-select: none;
   }
-  .node.entry {
-    background: #ecfdf5;
-    border-color: #10b981;
+  .node--dragging {
+    cursor: grabbing;
   }
-  .node.selected {
+  .node--event,
+  .node--entrypoint {
+    height: 36px;
+  }
+  .node--event {
+    background: #f5f3ff;
+    border-color: #7c3aed;
+  }
+  .node--entrypoint {
+    background: #ecfeff;
+    border-color: #0d9488;
+  }
+  .node--selected {
     border-color: #2563eb;
     box-shadow: 0 0 0 2px rgb(37 99 235 / 20%);
   }
@@ -92,17 +108,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .node-id {
+  .node-subtitle {
     font-size: 10px;
     color: #6b7280;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .node-entry {
-    font-size: 9px;
-    font-weight: 700;
-    color: #059669;
   }
   .node-when {
     position: absolute;
@@ -126,19 +137,57 @@
     border-radius: 50%;
     border: 1.5px solid #fff;
   }
-  .port.then {
+  .port--then {
     top: 9px;
     background: #2563eb;
   }
-  .port.catch {
+  .port--catch {
     top: 27px;
     background: #dc2626;
   }
-  .port.in {
+  .port--in {
     left: -6px;
     right: auto;
     top: 18px;
     background: #64748b;
+  }
+  .port--single {
+    top: 50%;
+    margin-top: -6px;
+    background: #64748b;
+  }
+  .panel--selection .panel-head {
+    @apply flex items-center justify-between gap-2;
+  }
+  .panel--selection .close {
+    @apply cursor-pointer rounded border border-slate-300 px-1.5 text-xs leading-5 text-slate-500 hover:bg-slate-100;
+  }
+  .panel--selection .field {
+    @apply flex flex-col gap-0.5 border-t border-slate-100 py-1.5;
+  }
+  .panel--selection .field-label {
+    @apply flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400;
+  }
+  .panel--selection .field-value {
+    @apply whitespace-pre-wrap break-words font-mono text-[11px] leading-snug text-slate-700;
+  }
+  .panel--selection .badge-row {
+    @apply flex flex-wrap gap-1;
+  }
+  .panel--selection .badge {
+    @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600;
+    text-transform: none;
+  }
+  .panel--selection .badge--mode {
+    @apply bg-amber-100 text-amber-700;
+  }
+  .panel--selection .muted {
+    @apply text-slate-400;
+  }
+  .panel--selection .code {
+    @apply mt-1 w-full rounded border border-slate-300 bg-slate-50 p-2 font-mono text-[11px] leading-snug;
+    white-space: pre;
+    overflow: auto;
   }
   .edge-label {
     position: absolute;

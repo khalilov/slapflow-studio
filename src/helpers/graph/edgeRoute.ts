@@ -1,4 +1,4 @@
-import { NODE_H, NODE_W, PORT_CATCH_Y, PORT_THEN_Y } from '~/graph/layout'
+import { NODE_W, PORT_CATCH_Y, PORT_THEN_Y, nodeHeight } from '~/helpers/graph/layout'
 import { arrowD } from '~/helpers/arrowD'
 import { roundedPath } from '~/helpers/roundedPath'
 import { type EdgeKind, type GraphNode } from '~/types'
@@ -9,9 +9,9 @@ const CORNER = 12
 
 export const edgeRoute = (from: GraphNode, to: GraphNode, kind: EdgeKind): EdgeRoute => {
   const startX = from.x + NODE_W
-  const startY = from.y + (kind === 'then' ? PORT_THEN_Y : PORT_CATCH_Y)
+  const startY = from.y + (kind === 'then' ? PORT_THEN_Y : kind === 'catch' ? PORT_CATCH_Y : nodeHeight(from) / 2)
   const endX = to.x
-  const endY = to.y + NODE_H / 2
+  const endY = to.y + nodeHeight(to) / 2
 
   if (Math.abs(endY - startY) < 1) {
     return {

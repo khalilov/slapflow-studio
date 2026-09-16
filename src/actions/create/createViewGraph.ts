@@ -1,30 +1,24 @@
 import { html, svg } from 'loomel'
 import { set } from 'objwalk'
 import { type Action } from 'slapflow'
+import { cn } from '~/helpers/cn'
 import { type Context } from '~/types'
 
 export const createViewGraph: Action<Context> = ({ context }) => {
+  const { layout } = context
+  const edges = svg('svg', { props: { class: cn(['playground.edges']) } })
+  const labels = html('div', { props: { className: cn(['playground.labels']) } })
+  const nodes = html('div', { props: { className: cn(['playground.nodes']) } })
+  const world = html('div', {
+    props: { className: cn(['playground.world']) },
+    children: [edges, labels, nodes],
+  })
   const root = html('div', {
-    props: { className: 'graph-view' },
-    children: [
-      html('div', {
-        props: { className: 'world' },
-        children: [
-          svg('svg', { props: { class: 'edges' } }),
-          html('div', { props: { className: 'labels' } }),
-          html('div', { props: { className: 'nodes' } }),
-        ],
-      }),
-    ],
+    props: { className: cn(['playground.base']) },
+    children: [world],
   })
 
-  set(context, 'graphView', {
-    root,
-    world: root.find('.world')!,
-    edges: root.query('.edges') as SVGSVGElement,
-    labels: root.find('.labels')!,
-    nodes: root.find('.nodes')!,
-  })
+  set(context, 'playground', { root, world, edges, labels, nodes })
   set(context, 'view.graph', root)
-  context.layout.find('#graph')?.append(root)
+  layout.find('#graph')?.append(root)
 }

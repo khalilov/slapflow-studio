@@ -4,5 +4,7 @@ import { saveAsFile } from '~/helpers/saveAsFile'
 import { type Context } from '~/types'
 
 export const projectExport: Action<Context> = ({ context }) => {
-  saveAsFile('cfb-config.json', serializeGraph(context.graph))
+  const { model } = context
+
+  saveAsFile('cfb-config.json', serializeGraph(model))
 }

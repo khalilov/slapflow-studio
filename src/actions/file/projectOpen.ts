@@ -1,11 +1,13 @@
-import { type Action } from 'slapflow'
 import { merge, set } from 'objwalk'
+import { type Action } from 'slapflow'
 import { parseGraph } from '~/helpers/graph/parseGraph'
-import { type Context, type GraphConfig } from '~/types'
+import { type GraphConfig } from '~/shared/types'
+import { type Context } from '~/types'
 
 export const projectOpen: Action<Context> = ({ context, props }) => {
   const config = props.config as GraphConfig
 
-  set(context, 'state.file', { original: props.original, parsed: config })
-  merge(context, { graph: parseGraph(config, {}) })
+  merge(context, { project: undefined, selected: undefined, selectedNodeId: undefined })
+  set(context, 'config', config)
+  set(context, 'model', parseGraph(config, {}))
 }

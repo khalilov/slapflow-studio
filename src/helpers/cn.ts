@@ -1,0 +1,64 @@
+import { pick } from 'objwalk'
+
+export const CLASSNAMES = {
+  panel: {
+    base: 'panel',
+    head: 'panel-head',
+    _file: 'panel--file',
+    _actions: 'panel--actions',
+    _run: 'panel--run',
+    _selection: 'panel--selection',
+  },
+  row: 'row',
+  section: 'section',
+  muted: 'muted',
+  hidden: 'hidden',
+  button: 'button',
+  close: 'close',
+  field: {
+    base: 'field',
+    label: 'field-label',
+    value: 'field-value',
+  },
+  badge: {
+    base: 'badge',
+    row: 'badge-row',
+    _mode: 'badge--mode',
+  },
+  code: 'code',
+  playground: {
+    base: 'graph-view',
+    world: 'graph-view-world',
+    edges: 'graph-view-edges',
+    labels: 'graph-view-labels',
+    nodes: 'graph-view-nodes',
+    _panning: 'graph-view--panning',
+  },
+  node: {
+    base: 'node',
+    title: 'node-title',
+    subtitle: 'node-subtitle',
+    when: 'node-when',
+    _event: 'node--event',
+    _entrypoint: 'node--entrypoint',
+    _strategy: 'node--strategy',
+    _selected: 'node--selected',
+    _dragging: 'node--dragging',
+  },
+  port: {
+    base: 'port',
+    _in: 'port--in',
+    _then: 'port--then',
+    _catch: 'port--catch',
+    _single: 'port--single',
+  },
+  edge: {
+    label: 'edge-label',
+  },
+} as const
+
+export const cn = (paths: string[]): string =>
+  paths
+    .map((path) => pick(CLASSNAMES, path))
+    .filter(Boolean)
+    .join(' ')

@@ -3,6 +3,7 @@
     "new": "New",
     "open": "Open",
     "export": "Export",
+    "refresh": "Refresh",
     "run": "Run"
   },
   "actions": {
@@ -10,5 +11,18 @@
     "add": "Add",
     "undo": "Undo",
     "redo": "Redo"
+  },
+  "run": {
+    "title": "Trace",
+    "empty": "no run yet"
+  },
+  "selection": {
+    "title": "Selection",
+    "empty": "клик по ноде",
+    "action-missing": "экшен не найден",
+    "strategy-missing": "strategy не найдена",
+    "event-missing": "event не найден",
+    "target-missing": "не найден",
+    "builtin": "built-in slapflow"
   }
 }

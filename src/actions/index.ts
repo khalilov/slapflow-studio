@@ -17,6 +17,9 @@ import { zoomGraph } from './graph/zoomGraph'
 import { projectNew } from './file/projectNew'
 import { projectOpen } from './file/projectOpen'
 import { projectExport } from './file/projectExport'
+import { loadProject } from './project/loadProject'
+import { clearSelection } from './selection/clearSelection'
+import { renderSelection } from './selection/renderSelection'
 
 export default {
   createLayout,
@@ -38,4 +41,7 @@ export default {
   'file.new': projectNew,
   'file.open': projectOpen,
   'file.export': projectExport,
+  loadProject,
+  renderSelection,
+  clearSelection,
 }

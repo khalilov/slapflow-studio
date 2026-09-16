@@ -7,6 +7,7 @@ test('panMove updates only the dragged node and its siblings', () => {
   const sibling: TreeItem = { id: 'edge', siblings: [], update: () => updates.push('edge') }
   const node: TreeNode = {
     id: 'node',
+    kind: 'strategy',
     originalId: 'source',
     x: 0,
     y: 0,
@@ -18,7 +19,7 @@ test('panMove updates only the dragged node and its siblings', () => {
   }
   const context = {
     camera: { x: 0, y: 0, zoom: 1 },
-    nodeDrag: { nodeId: node.id, startX: 0, startY: 0, nodeX: 0, nodeY: 0 },
+    dragging: { nodeId: node.id, startX: 0, startY: 0, nodeX: 0, nodeY: 0 },
     tree: { nodes: { node }, edges: {}, labels: {} },
   } as unknown as Context
 

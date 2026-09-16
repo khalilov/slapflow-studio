@@ -1,48 +1,58 @@
 import { type App } from 'loomel'
-import { type Bus, type Config, type ConditionExpression, type Props, type Strategy } from 'slapflow'
+import { type Bus, type ConditionExpression, type Props, type Strategy } from 'slapflow'
+import { type BusBinding, type GraphConfig, type NodeKind, type Project } from '~/shared/types'
 
 export type Context = {
-  graph: GraphModel
+  model: GraphModel
   layout: App<HTMLElement>
   view: Record<string, App<HTMLElement>>
   camera: { x: number; y: number; zoom: number }
-  bus: Bus
+  bus: Bus<EditorBusEvents>
+  config?: GraphConfig
+  project?: Project
+  selected?: { kind: NodeKind; ref: string }
   drag?: { active: boolean; startX: number; startY: number; camX: number; camY: number }
-  nodeDrag?: { nodeId: string; startX: number; startY: number; nodeX: number; nodeY: number }
+  dragging?: { nodeId: string; startX: number; startY: number; nodeX: number; nodeY: number }
   selectedNodeId?: string
   tree?: GraphTree
-  graphView?: {
+  playground?: {
     root: App<HTMLElement>
     world: App<HTMLElement>
-    edges: SVGSVGElement
+    edges: App<SVGSVGElement>
     labels: App<HTMLElement>
     nodes: App<HTMLElement>
   }
 }
 
-export type EditorCommand = { type: 'command'; name: string }
+export type EditorCommand = {
+  name: string
+  type?: 'command'
+  original?: string
+  config?: GraphConfig
+}
 
 export type EditorBusEvents = {
   'editor.command': EditorCommand
 }
 
-export type EdgeKind = 'then' | 'catch'
+export type Control =
+  | { kind: 'command'; action: string; caption: string; disabled?: boolean }
+  | { kind: 'open'; caption: string }
+  | { kind: 'file' }
 
-export type BusBinding = {
-  entrypoint: string
-  options?: Record<string, unknown>
-}
-
-export type GraphConfig = Config & { events?: Record<string, BusBinding> }
+export type EdgeKind = 'then' | 'catch' | 'event' | 'entrypoint'
 
 export type GraphNode = {
   id: string
+  kind: NodeKind
   originalId?: string
   x: number
   y: number
   entrypointNames: string[]
   busEntrypoints: string[]
-  strategy: Strategy
+  strategy?: Strategy
+  event?: { binding: string } & BusBinding
+  entrypoint?: { name: string; target: string }
 }
 
 export type GraphEdge = {
@@ -75,11 +85,6 @@ export type GraphTree = {
   nodes: Record<string, TreeNode>
   edges: Record<string, TreeEdge>
   labels: Record<string, TreeLabel>
-}
-
-export type Project = {
-  config: Config
-  layout: Record<string, { x: number; y: number }>
 }
 
 export type PointerInput = {

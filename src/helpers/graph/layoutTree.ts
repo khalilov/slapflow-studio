@@ -1,12 +1,25 @@
 import { nanoid } from 'nanoid'
-import { H_GAP, NODE_H, NODE_W, V_GAP, snap } from '~/graph/layout'
-import { type GraphModel, type GraphTree, type TreeEdge, type TreeLabel, type TreeNode } from '~/types'
+import { H_GAP, NODE_W, V_GAP, nodeHeight, snap } from '~/helpers/graph/layout'
+import {
+  type EdgeKind,
+  type GraphEdge,
+  type GraphModel,
+  type GraphTree,
+  type TreeEdge,
+  type TreeLabel,
+  type TreeNode,
+} from '~/types'
+
+type Outgoing = Record<EdgeKind, GraphEdge[]>
 
 type LayoutNode = { node: TreeNode; depth: number }
 type Layout = { nodes: LayoutNode[]; levels: Map<number, { min: number; max: number }> }
 
+const KINDS: EdgeKind[] = ['event', 'entrypoint', 'then', 'catch']
+const emptyOutgoing = (): Outgoing => ({ event: [], entrypoint: [], then: [], catch: [] })
+
 export const layoutTree = (graph: GraphModel): GraphTree => {
-  const next = new Map<string, { then: GraphModel['edges']; catch: GraphModel['edges'] }>()
+  const next = new Map<string, Outgoing>()
   const incoming = new Set<string>()
   const childrenById = new Map<string, TreeNode[]>()
   const byId = new Map(graph.nodes.map((node) => [node.id, node]))
@@ -24,7 +37,7 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
 
       levels.set(depth, {
         min: Math.min(level?.min ?? Infinity, node.y),
-        max: Math.max(level?.max ?? -Infinity, node.y),
+        max: Math.max(level?.max ?? -Infinity, node.y + nodeHeight(node)),
       })
     }
     return levels
@@ -44,7 +57,7 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
           ...[...layout.levels].map(([depth, level]) => {
             const occupied = levels.get(depth + 1)
 
-            return occupied ? occupied.max + NODE_H + V_GAP - level.min : 0
+            return occupied ? occupied.max + V_GAP - level.min : 0
           })
         )
       }
@@ -90,7 +103,7 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
     childrenById.set(treeId, children)
     branch.add(sourceId)
 
-    for (const kind of ['then', 'catch'] as const) {
+    for (const kind of KINDS) {
       let index = 0
 
       for (const sourceEdge of next.get(sourceId)?.[kind] ?? []) {
@@ -127,15 +140,14 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
   }
 
   for (const edge of graph.edges) {
-    const entry = next.get(edge.from) ?? { then: [], catch: [] }
+    const entry = next.get(edge.from) ?? emptyOutgoing()
+
     entry[edge.kind].push(edge)
     next.set(edge.from, entry)
     incoming.add(edge.to)
   }
 
-  roots = graph.nodes.filter(
-    (node) => node.entrypointNames.length > 0 || node.busEntrypoints.length > 0 || !incoming.has(node.id)
-  )
+  roots = graph.nodes.filter((node) => !incoming.has(node.id))
   if (roots.length === 0) {
     roots = graph.nodes
   }
@@ -146,13 +158,13 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
     if (rootNode) {
       const layout = place(rootNode)
       const minY = Math.min(...layout.nodes.map(({ node }) => node.y))
-      const maxY = Math.max(...layout.nodes.map(({ node }) => node.y))
+      const maxY = Math.max(...layout.nodes.map(({ node }) => node.y + nodeHeight(node)))
       const offset = cursorY - minY
 
       for (const { node } of layout.nodes) {
         node.y = snap(node.y + offset)
       }
-      cursorY = snap(maxY + offset + NODE_H + V_GAP)
+      cursorY = snap(maxY + offset + V_GAP)
     }
   }
 

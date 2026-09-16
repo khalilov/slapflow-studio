@@ -11,11 +11,14 @@ nothing lives inside the library.
 
 ```sh
 bun install
-bun start          # builds + serves on http://localhost:5173
+bun run build          # builds ./build
+bun run serve          # serves ./build + API on http://localhost:5173
 ```
 
-Set `PORT` to change the port. `bun build` only builds (no server),
-`bun run typecheck` type-checks.
+`bun run build --watch` rebuilds the client on change; `bun run typecheck`
+type-checks. `serve` options: `--workspace=<dir>` (default `.`),
+`--runtime=<path>` (default `./src/runtime.json`), `--actions=<path>` (default
+`./src/actions`), `--port=<n>` (default `PORT` or 5173).
 
 ## What works
 

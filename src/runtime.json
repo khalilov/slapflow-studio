@@ -26,11 +26,10 @@
     "mount": {
       "fn": "core.sequence",
       "mode": "sequence",
-      "then": ["create.layout", "create.graph-view"]
+      "then": ["create.layout", "create.graph-view", "cmd.project.load"]
     },
     "create.graph-view": {
       "fn": "createViewGraph",
-      "then": ["cmd.graph.build-tree"],
       "when": ["and", ["guard", "has-layout"], ["guard", "no-view-graph"]]
     },
     "create.layout": {
@@ -54,23 +53,41 @@
       "fn": "createViewSelection",
       "when": ["and", ["guard", "has-layout"], ["guard", "no-view-selection"]]
     },
+    "cmd.project.load": {
+      "fn": "loadProject",
+      "then": ["cmd.graph.build-tree", "cmd.selection.render"]
+    },
+    "cmd.project.refresh": {
+      "fn": "loadProject",
+      "props": { "refresh": true },
+      "when": ["eq", "$input.name", "command.file.refresh"],
+      "then": ["cmd.graph.build-tree", "cmd.selection.render"]
+    },
+    "cmd.selection.render": {
+      "fn": "renderSelection"
+    },
+    "cmd.selection.clear": {
+      "fn": "clearSelection",
+      "when": ["eq", "$input.name", "command.selection.clear"],
+      "then": ["cmd.selection.render"]
+    },
     "ui.command": {
       "fn": "commandSubmit"
     },
     "editor.command": {
       "fn": "core.selector",
       "mode": "selector",
-      "then": ["cmd.file.new", "cmd.file.open", "cmd.file.export"]
+      "then": ["cmd.file.new", "cmd.file.open", "cmd.file.export", "cmd.project.refresh", "cmd.selection.clear"]
     },
     "cmd.file.new": {
       "fn": "file.new",
-      "then": ["cmd.graph.build-tree"],
+      "then": ["cmd.graph.build-tree", "cmd.selection.render"],
       "when": ["eq", "$input.name", "command.file.new"]
     },
     "cmd.file.open": {
       "fn": "file.open",
       "props": { "original": "$input.original", "config": "$input.config" },
-      "then": ["cmd.graph.build-tree"],
+      "then": ["cmd.graph.build-tree", "cmd.selection.render"],
       "when": ["eq", "$input.name", "command.file.open"]
     },
     "cmd.file.export": {
@@ -78,7 +95,8 @@
       "when": ["eq", "$input.name", "command.file.export"]
     },
     "graph.pan-start": {
-      "fn": "panStart"
+      "fn": "panStart",
+      "then": ["cmd.selection.render"]
     },
     "graph.pan-move": {
       "fn": "panMove",
@@ -117,7 +135,7 @@
     "[bus] editor.command": {
       "entrypoint": "editor.command"
     },
-    "[dom] [data-type=\"command\"]:click": {
+    "[dom] [data-kind]:click": {
       "entrypoint": "ui.command"
     },
     "[dom] .graph-view:pointerdown": {

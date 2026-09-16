@@ -1,10 +1,14 @@
 import { type Next, type Strategy } from 'slapflow'
-import { type GraphConfig, type GraphEdge, type GraphModel } from '~/types'
+import { type GraphConfig } from '~/shared/types'
+import { type GraphEdge, type GraphModel } from '~/types'
 
 export const serializeGraph = (graph: GraphModel): GraphConfig => {
   const strategies: Record<string, Strategy> = {}
 
   for (const node of graph.nodes) {
+    if (node.kind !== 'strategy' || !node.strategy) {
+      continue
+    }
     const strategy: Strategy = { ...node.strategy }
     delete strategy.then
     delete strategy.catch

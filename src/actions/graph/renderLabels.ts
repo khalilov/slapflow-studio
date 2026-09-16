@@ -1,13 +1,14 @@
 import { html } from 'loomel'
 import { type Action } from 'slapflow'
-import { cssStyle } from '~/helpers/cssStyle'
+import { cn } from '~/helpers/cn'
 import { edgeRoute } from '~/helpers/graph/edgeRoute'
 import { linkColor } from '~/helpers/graph/linkColor'
 import { type Context } from '~/types'
 
 export const renderLabels: Action<Context> = ({ context }) => {
-  const labels = context.graphView?.labels
-  const tree = context.tree
+  const { playground, tree } = context
+  const labels = playground?.labels
+
   if (!labels || !tree) {
     return
   }
@@ -20,18 +21,14 @@ export const renderLabels: Action<Context> = ({ context }) => {
       const to = tree.nodes[edge.to]
 
       if (from && to) {
-        const element = html('div', {
-          props: {
-            className: 'edge-label',
-            textContent: edge.when ? `when ${JSON.stringify(edge.when)}` : edge.kind,
-            style: cssStyle({ color: linkColor[edge.kind] }),
-          },
-        })
+        const element = html('div', { props: { className: cn(['edge.label']) } })
+          .text(edge.when ? `when ${JSON.stringify(edge.when)}` : edge.kind)
+          .style({ color: linkColor[edge.kind] })
 
         label.update = () => {
           const { mid } = edgeRoute(from, to, edge.kind)
 
-          element.node.style.transform = `translate(${mid.x}px, ${mid.y}px) translate(-50%, -100%)`
+          element.style({ transform: `translate(${mid.x}px, ${mid.y}px) translate(-50%, -100%)` })
         }
         label.update()
         return [element]

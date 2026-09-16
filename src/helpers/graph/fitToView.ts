@@ -1,4 +1,4 @@
-import { MAX_ZOOM, MIN_ZOOM, NODE_H, NODE_W, ZOOM_STEP } from '~/graph/layout'
+import { MAX_ZOOM, MIN_ZOOM, NODE_W, ZOOM_STEP, nodeHeight } from '~/helpers/graph/layout'
 import { type GraphTree } from '~/types'
 
 export const fitToView = (
@@ -13,7 +13,7 @@ export const fitToView = (
   const minX = Math.min(...nodes.map((node) => node.x))
   const minY = Math.min(...nodes.map((node) => node.y))
   const maxX = Math.max(...nodes.map((node) => node.x + NODE_W))
-  const maxY = Math.max(...nodes.map((node) => node.y + NODE_H))
+  const maxY = Math.max(...nodes.map((node) => node.y + nodeHeight(node)))
   const availableZoom = Math.min(viewport.width / (maxX - minX), viewport.height / (maxY - minY)) * 0.9
   const zoom = Math.floor(Math.min(MAX_ZOOM, availableZoom) / ZOOM_STEP) * ZOOM_STEP
   const clamped = Math.max(MIN_ZOOM, Number(zoom.toFixed(2)))

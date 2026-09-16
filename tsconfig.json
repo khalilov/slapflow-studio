@@ -18,5 +18,5 @@
       "~/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*.ts", "build.ts"]
+  "include": ["src/**/*.ts", "build.ts", "serve.ts"]
 }

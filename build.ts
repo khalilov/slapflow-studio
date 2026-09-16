@@ -1,10 +1,19 @@
-import Bun, { type BuildOutput, type Server } from 'bun'
-import { cp, rm } from 'node:fs/promises'
+import Bun, { type BuildOutput } from 'bun'
+import { watch } from 'node:fs'
+import { rm, stat } from 'node:fs/promises'
+import { join } from 'node:path'
 import postcss from 'postcss'
 import tailwindcss from '@tailwindcss/postcss'
-import ServeStatic from 'serve-static-bun'
 
-const buildOnly = process.argv.includes('--build-only')
+const watchMode = process.argv.includes('--watch')
+
+const copyPublic = async (): Promise<void> => {
+  const glob = new Bun.Glob('**/*')
+
+  for await (const relative of glob.scan({ cwd: './src/public', onlyFiles: true })) {
+    await Bun.write(join('./build', relative), Bun.file(join('./src/public', relative)))
+  }
+}
 
 const compileStyles = async (): Promise<void> => {
   const input = await Bun.file('./src/styles.css').text()
@@ -14,7 +23,7 @@ const compileStyles = async (): Promise<void> => {
 
 const build = async (): Promise<BuildOutput> => {
   await rm('./build', { recursive: true, force: true })
-  await cp('./src/public', './build', { recursive: true })
+  await copyPublic()
   await compileStyles()
   const result = await Bun.build({
     outdir: './build',
@@ -31,47 +40,55 @@ const build = async (): Promise<BuildOutput> => {
   if (!result.success) {
     throw new AggregateError(
       result.logs.map((message) => new Error(message.message)),
-      'Не удалось собрать приложение'
+      'Build failed'
     )
   }
   return result
 }
 
-const serve = async (): Promise<Server<undefined>> => {
-  const port = Number(process.env.PORT ?? 5173)
-  if (!Number.isSafeInteger(port) || port < 1 || port > 65_535) {
-    throw new Error('PORT должен быть корректным TCP-портом')
+const signature = async (): Promise<string> => {
+  const glob = new Bun.Glob('**/*')
+  const parts: string[] = []
+
+  for await (const relative of glob.scan({ cwd: './src', onlyFiles: true })) {
+    const info = await stat(join('./src', relative))
+
+    parts.push(`${relative}:${info.mtimeMs}:${info.size}`)
+  }
+  return parts.sort().join('|')
+}
+
+const startWatch = async (): Promise<void> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let last = await signature()
+
+  const run = async (): Promise<void> => {
+    timer = undefined
+    const next = await signature()
+
+    if (next === last) {
+      return
+    }
+    try {
+      await build()
+      last = next
+      console.log('Done!')
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  const schedule = (): void => {
+    if (timer !== undefined) {
+      clearTimeout(timer)
+    }
+    timer = setTimeout(() => void run(), 300)
   }
 
-  const root = await Bun.file('./build/index.html').text()
-  const staticHandler = ServeStatic('./build', {
-    headers: {
-      'Cache-Control': 'no-store',
-    },
-  })
-  const server = Bun.serve({
-    port,
-    async fetch(request): Promise<Response> {
-      const response = await staticHandler(request)
-      return response.status === 404
-        ? new Response(root, {
-            headers: {
-              'Cache-Control': 'no-store',
-              'Content-Type': 'text/html',
-            },
-          })
-        : response
-    },
-    error(error): Response {
-      return new Response(error.message, { status: 500 })
-    },
-  })
-
-  console.log(`Server started at http://localhost:${server.port}`)
-  return server
+  watch('./src', { recursive: true }, schedule)
+  console.log('Watching for ./src')
 }
 
 await build()
-if (!buildOnly) {
-  await serve()
+if (watchMode) {
+  await startWatch()
 }
