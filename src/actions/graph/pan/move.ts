@@ -3,7 +3,7 @@ import { type Action } from 'slapflow'
 import { nodeSnap } from '~/helpers/graph/layout'
 import { type Context, type PointerInput } from '~/types'
 
-export const panMove: Action<Context> = ({ context, input }) => {
+export const move: Action<Context> = ({ context, input }) => {
   const { x, y } = input as PointerInput
   const { camera, drag, dragging, tree } = context
 

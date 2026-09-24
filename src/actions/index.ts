@@ -1,25 +1,26 @@
-import { createLayout } from './create/createLayout'
-import { createViewActions } from './create/createViewActions'
-import { createViewFile } from './create/createViewFile'
-import { createViewGraph } from './create/createViewGraph'
-import { createViewRun } from './create/createViewRun'
-import { createViewSelection } from './create/createViewSelection'
-import { commandSubmit } from './commandSubmit'
-import { buildTree } from './graph/buildTree'
-import { panEnd } from './graph/panEnd'
-import { panMove } from './graph/panMove'
-import { panStart } from './graph/panStart'
-import { renderEdges } from './graph/renderEdges'
-import { renderLabels } from './graph/renderLabels'
-import { renderNodes } from './graph/renderNodes'
-import { updateTransform } from './graph/updateTransform'
-import { zoomGraph } from './graph/zoomGraph'
-import { projectNew } from './file/projectNew'
-import { projectOpen } from './file/projectOpen'
-import { projectExport } from './file/projectExport'
-import { loadProject } from './project/loadProject'
-import { clearSelection } from './selection/clearSelection'
-import { renderSelection } from './selection/renderSelection'
+import { notify as commandNotify } from './command/notify'
+import { submit as commandSubmit } from './command/submit'
+import { layout as createLayout } from './create/layout'
+import { viewActions as createViewActions } from './create/viewActions'
+import { viewFile as createViewFile } from './create/viewFile'
+import { viewGraph as createViewGraph } from './create/viewGraph'
+import { viewRun as createViewRun } from './create/viewRun'
+import { viewSelection as createViewSelection } from './create/viewSelection'
+import { exportProject as fileExport } from './file/export'
+import { newProject as fileNew } from './file/new'
+import { openProject as fileOpen } from './file/open'
+import { buildTree as graphBuildTree } from './graph/buildTree'
+import { end as graphPanEnd } from './graph/pan/end'
+import { move as graphPanMove } from './graph/pan/move'
+import { start as graphPanStart } from './graph/pan/start'
+import { edges as graphRenderEdges } from './graph/render/edges'
+import { labels as graphRenderLabels } from './graph/render/labels'
+import { nodes as graphRenderNodes } from './graph/render/nodes'
+import { updateTransform as graphUpdateTransform } from './graph/updateTransform'
+import { zoom as graphZoom } from './graph/zoom'
+import { load as projectLoad } from './project/load'
+import { clear as selectionClear } from './selection/clear'
+import { render as selectionRender } from './selection/render'
 
 export default {
   createLayout,
@@ -29,19 +30,20 @@ export default {
   createViewSelection,
   createViewGraph,
   commandSubmit,
-  buildTree,
-  renderNodes,
-  renderEdges,
-  renderLabels,
-  updateTransform,
-  panStart,
-  panMove,
-  panEnd,
-  zoomGraph,
-  'file.new': projectNew,
-  'file.open': projectOpen,
-  'file.export': projectExport,
-  loadProject,
-  renderSelection,
-  clearSelection,
+  'command.notify': commandNotify,
+  graphBuildTree,
+  graphRenderNodes,
+  graphRenderEdges,
+  graphRenderLabels,
+  graphUpdateTransform,
+  graphPanStart,
+  graphPanMove,
+  graphPanEnd,
+  graphZoom,
+  'file.new': fileNew,
+  'file.open': fileOpen,
+  'file.export': fileExport,
+  projectLoad,
+  selectionRender,
+  selectionClear,
 }

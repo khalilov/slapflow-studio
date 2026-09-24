@@ -4,7 +4,7 @@ import { parseGraph } from '~/helpers/graph/parseGraph'
 import { type GraphConfig } from '~/shared/types'
 import { type Context } from '~/types'
 
-export const projectOpen: Action<Context> = ({ context, props }) => {
+export const openProject: Action<Context> = ({ context, props }) => {
   const config = props.config as GraphConfig
 
   merge(context, { project: undefined, selected: undefined, selectedNodeId: undefined })

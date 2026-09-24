@@ -2,7 +2,7 @@ import { type Action } from 'slapflow'
 import { createEdgeElements } from '~/helpers/view/edge/createEdgeElements'
 import { type Context } from '~/types'
 
-export const renderEdges: Action<Context> = ({ context }) => {
+export const edges: Action<Context> = ({ context }) => {
   const { playground, tree } = context
   const edges = playground?.edges
 

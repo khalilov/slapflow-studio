@@ -3,7 +3,7 @@ import { type Action } from 'slapflow'
 import { cn } from '~/helpers/cn'
 import { type Context } from '~/types'
 
-export const panEnd: Action<Context> = ({ context }) => {
+export const end: Action<Context> = ({ context }) => {
   const { drag, dragging, playground, tree } = context
 
   if (drag) {

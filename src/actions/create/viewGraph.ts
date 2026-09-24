@@ -4,7 +4,7 @@ import { type Action } from 'slapflow'
 import { cn } from '~/helpers/cn'
 import { type Context } from '~/types'
 
-export const createViewGraph: Action<Context> = ({ context }) => {
+export const viewGraph: Action<Context> = ({ context }) => {
   const { layout } = context
   const edges = svg('svg', { props: { class: cn(['playground.edges']) } })
   const labels = html('div', { props: { className: cn(['playground.labels']) } })

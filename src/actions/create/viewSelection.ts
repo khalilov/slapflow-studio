@@ -5,7 +5,7 @@ import { cn } from '~/helpers/cn'
 import { locale } from '~/helpers/locale'
 import { type Context } from '~/types'
 
-export const createViewSelection: Action<Context> = ({ context }) => {
+export const viewSelection: Action<Context> = ({ context }) => {
   const { layout } = context
   const view = html('section', {
     props: { className: cn(['panel.base', 'panel._selection']) },

@@ -4,7 +4,7 @@ import { parseGraph } from '~/helpers/graph/parseGraph'
 import { type Project } from '~/shared/types'
 import { type Context } from '~/types'
 
-export const loadProject: Action<Context> = async ({ context, props }) => {
+export const load: Action<Context> = async ({ context, props }) => {
   const refresh = props.refresh === true
   const response = await fetch(refresh ? '/api/refresh' : '/api/project', { method: refresh ? 'POST' : 'GET' })
 

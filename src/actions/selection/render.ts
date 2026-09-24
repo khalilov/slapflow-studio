@@ -5,7 +5,7 @@ import { locale } from '~/helpers/locale'
 import { selectedPanel } from '~/helpers/view/selection/selectedPanel'
 import { type Context } from '~/types'
 
-export const renderSelection: Action<Context> = ({ context }) => {
+export const render: Action<Context> = ({ context }) => {
   const { config, project, selected, view } = context
   const { selection } = view
 

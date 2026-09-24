@@ -4,7 +4,7 @@ import { cn } from '~/helpers/cn'
 import { nodeRef } from '~/helpers/graph/nodeRef'
 import { type Context, type PointerInput } from '~/types'
 
-export const panStart: Action<Context> = ({ context, input }) => {
+export const start: Action<Context> = ({ context, input }) => {
   const { x, y, target } = input as PointerInput
   const { camera, playground, selectedNodeId, tree } = context
   const nodeEl = target instanceof Element ? target.closest<HTMLElement>('[data-node-id]') : null

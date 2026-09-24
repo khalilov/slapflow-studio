@@ -3,7 +3,7 @@ import { nodeClassName } from '~/helpers/view/node/nodeClassName'
 import { nodeElement } from '~/helpers/view/node/nodeElement'
 import { type Context } from '~/types'
 
-export const renderNodes: Action<Context> = ({ context }) => {
+export const nodes: Action<Context> = ({ context }) => {
   const { playground, tree } = context
   const nodes = playground?.nodes
 

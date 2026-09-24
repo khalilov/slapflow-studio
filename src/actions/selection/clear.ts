@@ -2,7 +2,7 @@ import { set } from 'objwalk'
 import { type Action } from 'slapflow'
 import { type Context } from '~/types'
 
-export const clearSelection: Action<Context> = ({ context }) => {
+export const clear: Action<Context> = ({ context }) => {
   const { selectedNodeId, tree } = context
   const selected = selectedNodeId && tree ? tree.nodes[selectedNodeId] : undefined
 

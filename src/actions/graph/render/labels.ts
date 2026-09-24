@@ -5,7 +5,7 @@ import { edgeRoute } from '~/helpers/graph/edgeRoute'
 import { linkColor } from '~/helpers/graph/linkColor'
 import { type Context } from '~/types'
 
-export const renderLabels: Action<Context> = ({ context }) => {
+export const labels: Action<Context> = ({ context }) => {
   const { playground, tree } = context
   const labels = playground?.labels
 

@@ -7,7 +7,7 @@ import { type Context } from '~/types'
 
 type Control = { action: string; caption: string }
 
-export const createViewActions: Action<Context> = ({ context }) => {
+export const viewActions: Action<Context> = ({ context }) => {
   const { layout } = context
   const controls: Control[] = [
     { action: 'editor.layout', caption: 'actions.layout' },

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { panMove } from '~/actions/graph/panMove'
+import { move } from '~/actions/graph/pan/move'
 import { type Context, type TreeItem, type TreeNode } from '~/types'
 
 test('panMove updates only the dragged node and its siblings', () => {
@@ -23,7 +23,7 @@ test('panMove updates only the dragged node and its siblings', () => {
     tree: { nodes: { node }, edges: {}, labels: {} },
   } as unknown as Context
 
-  panMove({ context, input: { x: 25, y: 47, target: null } } as never)
+  move({ context, input: { x: 25, y: 47, target: null } } as never)
 
   expect({ x: node.x, y: node.y }).toEqual({ x: 24, y: 48 })
   expect(updates).toEqual(['node', 'edge'])

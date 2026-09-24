@@ -6,7 +6,7 @@ import { handleFileChange } from '~/helpers/handleFileChange'
 import { getControlNode } from '~/helpers/view/getControlNode'
 import { type Context, type Control } from '~/types'
 
-export const createViewFile: Action<Context> = ({ context }) => {
+export const viewFile: Action<Context> = ({ context }) => {
   const { layout } = context
   const controls: Control[] = [
     { kind: 'command', action: 'file.new', caption: 'file.new' },

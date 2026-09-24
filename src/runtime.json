@@ -54,22 +54,32 @@
       "when": ["and", ["guard", "has-layout"], ["guard", "no-view-selection"]]
     },
     "cmd.project.load": {
-      "fn": "loadProject",
+      "fn": "projectLoad",
       "then": ["cmd.graph.build-tree", "cmd.selection.render"]
     },
     "cmd.project.refresh": {
-      "fn": "loadProject",
+      "fn": "projectLoad",
       "props": { "refresh": true },
       "when": ["eq", "$input.name", "command.file.refresh"],
-      "then": ["cmd.graph.build-tree", "cmd.selection.render"]
+      "then": ["cmd.graph.build-tree", "cmd.selection.render"],
+      "catch": ["cmd.notify"]
     },
     "cmd.selection.render": {
-      "fn": "renderSelection"
+      "fn": "selectionRender"
     },
     "cmd.selection.clear": {
-      "fn": "clearSelection",
+      "fn": "selectionClear",
       "when": ["eq", "$input.name", "command.selection.clear"],
-      "then": ["cmd.selection.render"]
+      "then": ["cmd.selection.render"],
+      "catch": ["cmd.notify"]
+    },
+    "cmd.notify": {
+      "fn": "command.notify",
+      "props": { "reason": "ошибка выполнения" }
+    },
+    "cmd.unhandled": {
+      "fn": "command.notify",
+      "props": { "reason": "нет обработчика" }
     },
     "ui.command": {
       "fn": "commandSubmit"
@@ -77,40 +87,57 @@
     "editor.command": {
       "fn": "core.selector",
       "mode": "selector",
-      "then": ["cmd.file.new", "cmd.file.open", "cmd.file.export", "cmd.project.refresh", "cmd.selection.clear"]
+      "when": ["ensure", ["and", ["exists", "$input.name"], ["typeIs", "$input.name", "string"]]],
+      "catch": ["cmd.notify"],
+      "then": [
+        "cmd.file.new",
+        "cmd.file.open",
+        "cmd.file.export",
+        "cmd.project.refresh",
+        "cmd.selection.clear",
+        "cmd.unhandled"
+      ]
     },
     "cmd.file.new": {
       "fn": "file.new",
       "then": ["cmd.graph.build-tree", "cmd.selection.render"],
-      "when": ["eq", "$input.name", "command.file.new"]
+      "when": ["eq", "$input.name", "command.file.new"],
+      "catch": ["cmd.notify"]
     },
     "cmd.file.open": {
+      "fn": "core.noop",
+      "when": ["eq", "$input.name", "command.file.open"],
+      "then": ["file.open"]
+    },
+    "file.open": {
       "fn": "file.open",
+      "when": ["ensure", ["and", ["exists", "$input.config"], ["typeIs", "$input.config", "record"]]],
       "props": { "original": "$input.original", "config": "$input.config" },
       "then": ["cmd.graph.build-tree", "cmd.selection.render"],
-      "when": ["eq", "$input.name", "command.file.open"]
+      "catch": ["cmd.notify"]
     },
     "cmd.file.export": {
       "fn": "file.export",
-      "when": ["eq", "$input.name", "command.file.export"]
+      "when": ["eq", "$input.name", "command.file.export"],
+      "catch": ["cmd.notify"]
     },
     "graph.pan-start": {
-      "fn": "panStart",
+      "fn": "graphPanStart",
       "then": ["cmd.selection.render"]
     },
     "graph.pan-move": {
-      "fn": "panMove",
+      "fn": "graphPanMove",
       "then": ["cmd.graph.update-transform"]
     },
     "graph.pan-end": {
-      "fn": "panEnd"
+      "fn": "graphPanEnd"
     },
     "graph.zoom": {
-      "fn": "zoomGraph",
+      "fn": "graphZoom",
       "then": ["cmd.graph.update-transform"]
     },
     "cmd.graph.build-tree": {
-      "fn": "buildTree",
+      "fn": "graphBuildTree",
       "then": [
         "cmd.graph.render-nodes",
         "cmd.graph.render-edges",
@@ -119,16 +146,16 @@
       ]
     },
     "cmd.graph.render-nodes": {
-      "fn": "renderNodes"
+      "fn": "graphRenderNodes"
     },
     "cmd.graph.render-edges": {
-      "fn": "renderEdges"
+      "fn": "graphRenderEdges"
     },
     "cmd.graph.render-labels": {
-      "fn": "renderLabels"
+      "fn": "graphRenderLabels"
     },
     "cmd.graph.update-transform": {
-      "fn": "updateTransform"
+      "fn": "graphUpdateTransform"
     }
   },
   "events": {

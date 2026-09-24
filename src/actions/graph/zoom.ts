@@ -3,7 +3,7 @@ import { type Action } from 'slapflow'
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP } from '~/helpers/graph/layout'
 import { type Context, type WheelInput } from '~/types'
 
-export const zoomGraph: Action<Context> = ({ context, input }) => {
+export const zoom: Action<Context> = ({ context, input }) => {
   const { x, y, deltaY } = input as WheelInput
   const { camera } = context
   const oldZoom = camera.zoom
