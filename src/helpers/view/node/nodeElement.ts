@@ -6,12 +6,12 @@ import { nodeSubtitle } from './nodeSubtitle'
 import { nodeTitle } from './nodeTitle'
 
 export const nodeElement = (node: TreeNode): App<HTMLDivElement> => {
-  const { id, kind, strategy, x, y } = node
+  const { graphId, kind, strategy, x, y } = node
 
   return html('div', {
     props: {
       className: cn(['node.base', `node._${kind}`]),
-      dataset: { nodeId: id },
+      dataset: { nodeId: graphId },
     },
     children: [
       html('div', { props: { className: cn(['node.title']) } }).text(nodeTitle(node)),

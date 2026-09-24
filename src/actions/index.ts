@@ -10,6 +10,7 @@ import { exportProject as fileExport } from './file/export'
 import { newProject as fileNew } from './file/new'
 import { openProject as fileOpen } from './file/open'
 import { buildTree as graphBuildTree } from './graph/buildTree'
+import { highlight as graphHighlight } from './graph/highlight'
 import { end as graphPanEnd } from './graph/pan/end'
 import { move as graphPanMove } from './graph/pan/move'
 import { start as graphPanStart } from './graph/pan/start'
@@ -32,6 +33,7 @@ export default {
   commandSubmit,
   'command.notify': commandNotify,
   graphBuildTree,
+  graphHighlight,
   graphRenderNodes,
   graphRenderEdges,
   graphRenderLabels,

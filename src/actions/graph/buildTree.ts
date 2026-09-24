@@ -10,6 +10,8 @@ export const buildTree: Action<Context> = ({ context }) => {
 
   set(context, 'tree', tree)
   set(context, 'selectedNodeId', undefined)
+  set(context, 'selected', undefined)
+  set(context, 'highlight', undefined)
 
   const node = view.graph?.node
   if (node) {

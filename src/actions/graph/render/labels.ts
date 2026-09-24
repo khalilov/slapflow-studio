@@ -2,6 +2,7 @@ import { html } from 'loomel'
 import { type Action } from 'slapflow'
 import { cn } from '~/helpers/cn'
 import { edgeRoute } from '~/helpers/graph/edgeRoute'
+import { isDimmed } from '~/helpers/graph/isDimmed'
 import { linkColor } from '~/helpers/graph/linkColor'
 import { type Context } from '~/types'
 
@@ -28,7 +29,10 @@ export const labels: Action<Context> = ({ context }) => {
         label.update = () => {
           const { mid } = edgeRoute(from, to, edge.kind)
 
-          element.style({ transform: `translate(${mid.x}px, ${mid.y}px) translate(-50%, -100%)` })
+          element.style({
+            transform: `translate(${mid.x}px, ${mid.y}px) translate(-50%, -100%)`,
+            opacity: isDimmed(context.highlight, from.id, to.id) ? '0.25' : '1',
+          })
         }
         label.update()
         return [element]

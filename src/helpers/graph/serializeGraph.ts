@@ -3,6 +3,7 @@ import { type GraphConfig } from '~/shared/types'
 import { type GraphEdge, type GraphModel } from '~/types'
 
 export const serializeGraph = (graph: GraphModel): GraphConfig => {
+  const captionById = new Map(graph.nodes.map((node) => [node.id, node.caption]))
   const strategies: Record<string, Strategy> = {}
 
   for (const node of graph.nodes) {
@@ -18,16 +19,16 @@ export const serializeGraph = (graph: GraphModel): GraphConfig => {
         .filter((edge) => edge.from === node.id && edge.kind === kind)
         .sort((a, b) => a.index - b.index)
       if (edges.length > 0) {
-        strategy[kind] = edges.map(toNext)
+        strategy[kind] = edges.map((edge) => toNext(edge, captionById))
       }
     }
-    strategies[node.id] = strategy
+    strategies[node.caption] = strategy
   }
 
   const entrypoints: Record<string, string> = {}
   for (const node of graph.nodes) {
     for (const name of node.entrypointNames) {
-      entrypoints[name] = node.id
+      entrypoints[name] = node.caption
     }
   }
 
@@ -41,12 +42,14 @@ export const serializeGraph = (graph: GraphModel): GraphConfig => {
   return config
 }
 
-const toNext = (edge: GraphEdge): Next => {
+const toNext = (edge: GraphEdge, captionById: Map<string, string>): Next => {
+  const target = captionById.get(edge.to) ?? edge.to
+
   if (edge.when === undefined && edge.props === undefined) {
-    return edge.to
+    return target
   }
   return {
-    strategy: edge.to,
+    strategy: target,
     ...(edge.when !== undefined ? { when: edge.when } : {}),
     ...(edge.props !== undefined ? { props: edge.props } : {}),
   }

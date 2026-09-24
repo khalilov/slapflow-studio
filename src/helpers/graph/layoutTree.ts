@@ -29,6 +29,10 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
   let roots: GraphModel['nodes'] = []
   let cursorY = 0
 
+  for (const entry of Object.values(graph.cache.nodes)) {
+    entry.graphIds = []
+  }
+
   const levelsFor = (layoutNodes: LayoutNode[]): Layout['levels'] => {
     const levels: Layout['levels'] = new Map()
 
@@ -44,7 +48,7 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
   }
 
   const place = (node: TreeNode): Layout => {
-    const children = childrenById.get(node.id) ?? []
+    const children = childrenById.get(node.graphId) ?? []
     const placed: LayoutNode[] = []
     let levels: Layout['levels'] = new Map()
 
@@ -88,19 +92,19 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
     if (!source) {
       return undefined
     }
-    const treeId = nanoid()
+    const graphId = nanoid()
     const node: TreeNode = {
       ...source,
-      id: treeId,
-      originalId: sourceId,
+      graphId,
       x: depth * (NODE_W + H_GAP),
       siblings: [],
     }
     const branch = new Set(path)
     const children: TreeNode[] = []
 
-    nodes[treeId] = node
-    childrenById.set(treeId, children)
+    nodes[graphId] = node
+    childrenById.set(graphId, children)
+    graph.cache.nodes[sourceId]?.graphIds.push(graphId)
     branch.add(sourceId)
 
     for (const kind of KINDS) {
@@ -113,19 +117,19 @@ export const layoutTree = (graph: GraphModel): GraphTree => {
           const child = visit(childId, branch, depth + 1)
 
           if (child) {
-            const id = `${kind}:${treeId}:${index}`
+            const edgeId = `${kind}:${graphId}:${index}`
             const edge: TreeEdge = {
               ...sourceEdge,
-              id,
-              from: treeId,
-              to: child.id,
+              graphId: edgeId,
+              from: graphId,
+              to: child.graphId,
               index,
               siblings: [],
             }
-            const label: TreeLabel = { id, edgeId: id, siblings: [] }
+            const label: TreeLabel = { graphId: edgeId, edgeId, siblings: [] }
 
-            edges[id] = edge
-            labels[id] = label
+            edges[edgeId] = edge
+            labels[edgeId] = label
             node.siblings.push(edge, label)
             child.siblings.push(edge, label)
             edge.siblings.push(node, child, label)

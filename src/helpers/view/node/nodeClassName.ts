@@ -1,7 +1,7 @@
 import { cn } from '~/helpers/cn'
 import { type TreeNode } from '~/types'
 
-export const nodeClassName = (node: TreeNode, selected: boolean, dragging: boolean): string => {
+export const nodeClassName = (node: TreeNode, selected: boolean, dragging: boolean, dimmed: boolean): string => {
   const parts = ['node.base', `node._${node.kind}`]
 
   if (selected) {
@@ -9,6 +9,9 @@ export const nodeClassName = (node: TreeNode, selected: boolean, dragging: boole
   }
   if (dragging) {
     parts.push('node._dragging')
+  }
+  if (dimmed) {
+    parts.push('node._dimmed')
   }
   return cn(parts)
 }

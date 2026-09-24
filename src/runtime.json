@@ -70,7 +70,7 @@
     "cmd.selection.clear": {
       "fn": "selectionClear",
       "when": ["eq", "$input.name", "command.selection.clear"],
-      "then": ["cmd.selection.render"],
+      "then": ["cmd.selection.render", "cmd.graph.highlight"],
       "catch": ["cmd.notify"]
     },
     "cmd.notify": {
@@ -123,7 +123,7 @@
     },
     "graph.pan-start": {
       "fn": "graphPanStart",
-      "then": ["cmd.selection.render"]
+      "then": ["cmd.selection.render", "cmd.graph.highlight"]
     },
     "graph.pan-move": {
       "fn": "graphPanMove",
@@ -135,6 +135,9 @@
     "graph.zoom": {
       "fn": "graphZoom",
       "then": ["cmd.graph.update-transform"]
+    },
+    "cmd.graph.highlight": {
+      "fn": "graphHighlight"
     },
     "cmd.graph.build-tree": {
       "fn": "graphBuildTree",

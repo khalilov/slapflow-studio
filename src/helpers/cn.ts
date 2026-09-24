@@ -44,6 +44,7 @@ export const CLASSNAMES = {
     _strategy: 'node--strategy',
     _selected: 'node--selected',
     _dragging: 'node--dragging',
+    _dimmed: 'node--dimmed',
   },
   port: {
     base: 'port',

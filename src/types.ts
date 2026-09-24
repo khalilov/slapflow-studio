@@ -10,7 +10,8 @@ export type Context = {
   bus: Bus<EditorBusEvents>
   config?: GraphConfig
   project?: Project
-  selected?: { kind: NodeKind; ref: string }
+  selected?: { kind: NodeKind; ref: string; id: string }
+  highlight?: Set<string>
   drag?: { active: boolean; startX: number; startY: number; camX: number; camY: number }
   dragging?: { nodeId: string; startX: number; startY: number; nodeX: number; nodeY: number }
   selectedNodeId?: string
@@ -44,8 +45,8 @@ export type EdgeKind = 'then' | 'catch' | 'event' | 'entrypoint'
 
 export type GraphNode = {
   id: string
+  caption: string
   kind: NodeKind
-  originalId?: string
   x: number
   y: number
   entrypointNames: string[]
@@ -65,14 +66,25 @@ export type GraphEdge = {
   props?: Props
 }
 
+export type GraphCacheNode = {
+  parents: string[]
+  children: string[]
+  graphIds: string[]
+}
+
+export type GraphCache = {
+  nodes: Record<string, GraphCacheNode>
+}
+
 export type GraphModel = {
   nodes: GraphNode[]
   edges: GraphEdge[]
+  cache: GraphCache
   events?: Record<string, BusBinding>
 }
 
 export type TreeItem = {
-  id: string
+  graphId: string
   siblings: TreeItem[]
   update?: () => void
 }

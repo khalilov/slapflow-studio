@@ -17,7 +17,7 @@ export const start: Action<Context> = ({ context, input }) => {
       const selected = selectedNodeId ? tree.nodes[selectedNodeId] : undefined
 
       set(context, 'selectedNodeId', nodeId)
-      set(context, 'selected', { kind: node.kind, ref: nodeRef(node) })
+      set(context, 'selected', { kind: node.kind, ref: nodeRef(node), id: node.id })
       selected?.update?.()
       set(context, 'dragging', { nodeId, startX: x, startY: y, nodeX: node.x, nodeY: node.y })
       node.update?.()
