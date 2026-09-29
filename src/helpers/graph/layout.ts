@@ -10,6 +10,7 @@ export const MIN_ZOOM = 0.05
 export const MAX_ZOOM = 1
 export const ZOOM_STEP = 0.05
 export const GRID_MIN_ZOOM = 0.4
+export const DETAIL_FULL_ZOOM = 0.75
 
 export const PORT_THEN_Y = 15
 export const PORT_CATCH_Y = 33

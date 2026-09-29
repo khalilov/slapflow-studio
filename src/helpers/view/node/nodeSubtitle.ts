@@ -9,5 +9,5 @@ export const nodeSubtitle = (node: TreeNode): string => {
   if (kind === 'entrypoint') {
     return `→ ${entrypoint?.target ?? ''}`
   }
-  return strategy?.fn ?? ''
+  return strategy ? `fn: ${strategy.fn}` : ''
 }

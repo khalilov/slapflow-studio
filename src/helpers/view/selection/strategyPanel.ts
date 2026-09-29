@@ -32,6 +32,7 @@ export const strategyPanel = (config: GraphConfig, actions: Record<string, Actio
   if (props) {
     fields.push(field('props', props))
   }
+  fields.push(field('mode', mode ?? 'sequence (default)'))
   if (then) {
     fields.push(badgeField('then', then.map(nextTarget), mode ?? 'sequence'))
   }

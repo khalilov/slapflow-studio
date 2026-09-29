@@ -9,7 +9,7 @@
         "elysia": "^1.4.30",
         "loomel": "^0.7.2",
         "nanoid": "^6.0.1",
-        "slapflow": "^1.4.0",
+        "slapflow": "^1.5.1",
       },
       "devDependencies": {
         "@tailwindcss/postcss": "^4.3.3",
@@ -146,7 +146,7 @@
 
     "prettier": ["prettier@3.9.6", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g=="],
 
-    "slapflow": ["slapflow@1.4.0", "", { "dependencies": { "objwalk": "^1.1.0" } }, "sha512-isBo66PL1o5hQoMuLt0RG8VD1NWWetGvoOZRvNz/0TeNCdhcoiMFFp4HXzByYq+DG/CMvdKfP42xHLMDGm0dJw=="],
+    "slapflow": ["slapflow@1.5.1", "", { "dependencies": { "objwalk": "^1.1.0" } }, "sha512-d4kABfpelV597a/Yw8QPA6C55eoTAz/6PvqOYn48NN2m6lrhtoAtNqe6MTpwFiZx+cV7N0InrC6ytIl0qSpbsw=="],
 
     "source-map-js": ["source-map-js@1.2.1", "", {}, "sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA=="],
 

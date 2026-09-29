@@ -1,5 +1,5 @@
 import { type Action } from 'slapflow'
-import { GAP, GRID_MIN_ZOOM } from '~/helpers/graph/layout'
+import { DETAIL_FULL_ZOOM, GAP, GRID_MIN_ZOOM } from '~/helpers/graph/layout'
 import { type Context } from '~/types'
 
 export const updateTransform: Action<Context> = ({ context }) => {
@@ -19,4 +19,5 @@ export const updateTransform: Action<Context> = ({ context }) => {
     backgroundSize: `${tile}px ${tile}px`,
     backgroundPosition: `${camera.x - tile / 2}px ${camera.y - tile / 2}px`,
   })
+  root.data('detail', camera.zoom >= DETAIL_FULL_ZOOM ? 'full' : camera.zoom >= GRID_MIN_ZOOM ? 'compact' : 'hidden')
 }

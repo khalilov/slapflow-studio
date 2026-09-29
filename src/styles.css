@@ -118,18 +118,38 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .node-when {
-    position: absolute;
-    top: -7px;
-    right: 6px;
-    font-size: 8px;
-    font-weight: 700;
-    color: #d97706;
-    background: #fff;
-    border: 1px solid #fbbf24;
-    border-radius: 3px;
-    padding: 0 3px;
+  .node-meta {
+    display: flex;
+    font-size: 9px;
     line-height: 12px;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .node-meta > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .node-meta > span + span::before {
+    content: '·';
+    margin: 0 4px;
+    color: #9ca3af;
+  }
+  .node-meta-when {
+    font-weight: 600;
+    color: #d97706;
+  }
+  .node-meta-mode {
+    font-weight: 600;
+  }
+  .node-meta-props {
+    color: #9ca3af;
+  }
+  .graph-view[data-detail='hidden'] .node-meta {
+    display: none;
+  }
+  .graph-view[data-detail='compact'] .node-meta-mode--sequence {
+    display: none;
   }
   .port {
     position: absolute;
