@@ -24,7 +24,7 @@
     @apply left-3 top-[130px] max-h-[calc(100vh-150px)] overflow-y-auto;
   }
   .panel--selection {
-    @apply right-3 top-[76px] max-w-[360px] max-h-[calc(100vh-100px)] overflow-y-auto;
+    @apply right-3 top-[76px] max-w-[440px] max-h-[calc(100vh-100px)] overflow-y-auto;
   }
   .panel h2 {
     @apply mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500;
@@ -40,6 +40,12 @@
   }
   .row {
     @apply flex flex-wrap gap-1.5;
+  }
+  .checkbox {
+    @apply flex cursor-pointer select-none items-center gap-1.5;
+  }
+  .checkbox input {
+    @apply cursor-pointer;
   }
   .section {
     @apply border-t border-slate-100 pt-2.5;
@@ -84,17 +90,14 @@
   .node--dragging {
     cursor: grabbing;
   }
-  .node--event,
   .node--entrypoint {
     height: 36px;
-  }
-  .node--event {
-    background: #f5f3ff;
-    border-color: #7c3aed;
-  }
-  .node--entrypoint {
     background: #ecfeff;
     border-color: #0d9488;
+  }
+  .node--entrypoint-target {
+    background: #f0fdf4;
+    border-color: #16a34a;
   }
   .node--selected {
     border-color: #2563eb;
@@ -194,15 +197,21 @@
   .panel--selection .field-value {
     @apply whitespace-pre-wrap break-words font-mono text-[11px] leading-snug text-slate-700;
   }
-  .panel--selection .badge-row {
-    @apply flex flex-wrap gap-1;
-  }
   .panel--selection .badge {
     @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600;
     text-transform: none;
   }
   .panel--selection .badge--mode {
     @apply bg-amber-100 text-amber-700;
+  }
+  .panel--selection .transition-list {
+    @apply flex flex-col gap-1;
+  }
+  .panel--selection .transition-row {
+    @apply flex flex-wrap items-baseline gap-1;
+  }
+  .panel--selection .transition-condition {
+    @apply whitespace-pre-wrap break-words pl-1 font-mono text-[10px] leading-snug text-slate-500;
   }
   .panel--selection .muted {
     @apply text-slate-400;

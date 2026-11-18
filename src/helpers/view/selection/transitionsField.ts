@@ -1,8 +1,10 @@
 import { html, type App } from 'loomel'
+import { type Next } from 'slapflow'
 import { cn } from '~/helpers/cn'
-import { badge } from './badge'
+import { type GraphConfig } from '~/shared/types'
+import { transitionRow } from './transitionRow'
 
-export const badgeField = (label: string, items: string[], mode?: string): App =>
+export const transitionsField = (label: string, list: Next[], config: GraphConfig, mode?: string): App =>
   html('div', {
     props: { className: cn(['field.base']) },
     children: [
@@ -14,8 +16,8 @@ export const badgeField = (label: string, items: string[], mode?: string): App =
         ],
       }),
       html('div', {
-        props: { className: cn(['badge.row']) },
-        children: items.filter(Boolean).map(badge),
+        props: { className: cn(['transition.list']) },
+        children: list.map((item) => transitionRow(config, item)),
       }),
     ],
   })

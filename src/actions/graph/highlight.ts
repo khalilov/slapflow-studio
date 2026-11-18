@@ -8,17 +8,7 @@ export const highlight: Action<Context> = ({ context }) => {
   const ids = selected && cache ? new Set([selected.id, ...cache.parents, ...cache.children]) : undefined
 
   set(context, 'highlight', ids)
-
-  if (!tree) {
-    return
-  }
-  for (const node of Object.values(tree.nodes)) {
-    node.update?.()
-  }
-  for (const edge of Object.values(tree.edges)) {
-    edge.update?.()
-  }
-  for (const label of Object.values(tree.labels)) {
-    label.update?.()
+  if (tree) {
+    tree.invalidateAll()
   }
 }

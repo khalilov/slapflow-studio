@@ -40,18 +40,16 @@ const buildCache = (nodes: GraphNode[], edges: GraphEdge[]): GraphCache => {
     cache.nodes[node.id] = {
       parents: reach(node.id, parents),
       children: reach(node.id, children),
-      graphIds: [],
     }
   }
   return cache
 }
 
 export const parseGraph = (config: GraphConfig, layout: Record<string, { x: number; y: number }>): GraphModel => {
-  const { entrypoints = {}, events = {}, strategies = {} } = config
+  const { entrypoints = {}, strategies = {} } = config
   const nodes: GraphNode[] = []
   const edges: GraphEdge[] = []
   const strategyId = new Map<string, string>()
-  const entrypointId = new Map<string, string>()
 
   for (const [name, strategy] of Object.entries(strategies)) {
     const id = nanoid(10)
@@ -62,8 +60,6 @@ export const parseGraph = (config: GraphConfig, layout: Record<string, { x: numb
       caption: name,
       kind: 'strategy',
       ...place(layout, name),
-      entrypointNames: [],
-      busEntrypoints: [],
       strategy: { ...strategy },
     })
   }
@@ -71,39 +67,17 @@ export const parseGraph = (config: GraphConfig, layout: Record<string, { x: numb
   for (const [name, target] of Object.entries(entrypoints)) {
     const id = nanoid(10)
 
-    entrypointId.set(name, id)
     nodes.push({
       id,
       caption: name,
       kind: 'entrypoint',
       ...place(layout, `entry:${name}`),
-      entrypointNames: [],
-      busEntrypoints: [],
       entrypoint: { name, target },
     })
     const to = strategyId.get(target)
 
     if (to) {
       edges.push({ id: `entrypoint:${name}`, kind: 'entrypoint', from: id, to, index: 0 })
-    }
-  }
-
-  for (const [binding, ref] of Object.entries(events)) {
-    const id = nanoid(10)
-
-    nodes.push({
-      id,
-      caption: binding,
-      kind: 'event',
-      ...place(layout, `event:${binding}`),
-      entrypointNames: [],
-      busEntrypoints: [],
-      event: { binding, entrypoint: ref.entrypoint, ...(ref.options ? { options: ref.options } : {}) },
-    })
-    const to = entrypointId.get(ref.entrypoint) ?? strategyId.get(ref.entrypoint)
-
-    if (to) {
-      edges.push({ id: `event:${binding}`, kind: 'event', from: id, to, index: 0 })
     }
   }
 

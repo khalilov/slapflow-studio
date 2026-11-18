@@ -2,30 +2,22 @@ import { html } from 'loomel'
 import { type Action } from 'slapflow'
 import { set } from 'objwalk'
 import { cn } from '~/helpers/cn'
+import { handleWithoutEntryChange } from '~/helpers/handleWithoutEntryChange'
 import { locale } from '~/helpers/locale'
 import { type Context } from '~/types'
 
-type Control = { action: string; caption: string }
-
 export const viewActions: Action<Context> = ({ context }) => {
-  const { layout } = context
-  const controls: Control[] = [
-    { action: 'editor.layout', caption: 'actions.layout' },
-    { action: 'editor.add', caption: 'actions.add' },
-    { action: 'editor.undo', caption: 'actions.undo' },
-    { action: 'editor.redo', caption: 'actions.redo' },
-  ]
-
+  const { layout, showWithoutEntry } = context
+  const checkbox = html('input', {
+    props: { type: 'checkbox', checked: showWithoutEntry === true },
+    on: { change: handleWithoutEntryChange(context) },
+  })
   const view = html('section', {
     props: { className: cn(['panel.base', 'panel._actions']) },
     children: [
-      html('div', {
-        props: { className: cn(['row']) },
-        children: controls.map(({ action, caption }) =>
-          html('button', {
-            props: { className: cn(['button']), dataset: { kind: 'command', action } },
-          }).text(locale(caption))
-        ),
+      html('label', {
+        props: { className: cn(['checkbox']) },
+        children: [checkbox, html('span').text(locale('actions.withoutEntry'))],
       }),
     ],
   })

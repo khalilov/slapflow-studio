@@ -18,6 +18,7 @@ import { edges as graphRenderEdges } from './graph/render/edges'
 import { labels as graphRenderLabels } from './graph/render/labels'
 import { nodes as graphRenderNodes } from './graph/render/nodes'
 import { updateTransform as graphUpdateTransform } from './graph/updateTransform'
+import { withoutEntry as graphWithoutEntry } from './graph/withoutEntry'
 import { zoom as graphZoom } from './graph/zoom'
 import { load as projectLoad } from './project/load'
 import { clear as selectionClear } from './selection/clear'
@@ -38,6 +39,7 @@ export default {
   graphRenderEdges,
   graphRenderLabels,
   graphUpdateTransform,
+  graphWithoutEntry,
   graphPanStart,
   graphPanMove,
   graphPanEnd,

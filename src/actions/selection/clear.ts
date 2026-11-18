@@ -4,10 +4,11 @@ import { type Context } from '~/types'
 
 export const clear: Action<Context> = ({ context }) => {
   const { selectedNodeId, tree } = context
-  const selected = selectedNodeId && tree ? tree.nodes[selectedNodeId] : undefined
 
   set(context, 'selectedNodeId', undefined)
   set(context, 'selected', undefined)
 
-  selected?.update?.()
+  if (tree && selectedNodeId) {
+    tree.invalidateNode(selectedNodeId)
+  }
 }

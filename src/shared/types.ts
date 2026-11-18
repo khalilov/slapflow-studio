@@ -7,7 +7,7 @@ export type BusBinding = {
 
 export type GraphConfig = Config & { events?: Record<string, BusBinding> }
 
-export type NodeKind = 'event' | 'entrypoint' | 'strategy'
+export type NodeKind = 'entrypoint' | 'strategy'
 
 export type ActionInfo = {
   fn: string

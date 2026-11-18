@@ -7,13 +7,13 @@ import { nodeSubtitle } from './nodeSubtitle'
 import { nodeTitle } from './nodeTitle'
 
 export const nodeElement = (node: TreeNode): App<HTMLDivElement> => {
-  const { graphId, kind, strategy, x, y } = node
+  const { id, kind, strategy, x, y } = node
   const meta = strategy ? nodeMeta(strategy) : undefined
 
   return html('div', {
     props: {
       className: cn(['node.base', `node._${kind}`]),
-      dataset: { nodeId: graphId },
+      dataset: { nodeId: id },
     },
     children: [
       html('div', { props: { className: cn(['node.title']) } }).text(nodeTitle(node)),

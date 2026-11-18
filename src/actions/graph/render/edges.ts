@@ -5,18 +5,19 @@ import { type Context } from '~/types'
 
 export const edges: Action<Context> = ({ context }) => {
   const { playground, tree } = context
-  const edges = playground?.edges
+  const host = playground?.edges
 
-  if (!edges || !tree) {
-    return
+  if (host && tree) {
+    const elements = tree.edges().flatMap((edge) => {
+      const { elements: paths, update } = createEdgeElements(edge, () =>
+        isDimmed(context.highlight, edge.fromNode.sourceId, edge.toNode.sourceId)
+      )
+
+      tree.bindEdge(edge.id, update)
+      update()
+      return paths
+    })
+
+    host.replace(...elements)
   }
-
-  const elements = Object.values(tree.edges).flatMap((edge) => {
-    const from = tree.nodes[edge.from]
-    const to = tree.nodes[edge.to]
-
-    return from && to ? createEdgeElements(edge, from, to, () => isDimmed(context.highlight, from.id, to.id)) : []
-  })
-
-  edges.replace(...elements)
 }

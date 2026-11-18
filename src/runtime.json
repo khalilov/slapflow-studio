@@ -95,6 +95,7 @@
         "cmd.file.export",
         "cmd.project.refresh",
         "cmd.selection.clear",
+        "cmd.graph.without-entry",
         "cmd.unhandled"
       ]
     },
@@ -159,6 +160,12 @@
     },
     "cmd.graph.update-transform": {
       "fn": "graphUpdateTransform"
+    },
+    "cmd.graph.without-entry": {
+      "fn": "graphWithoutEntry",
+      "when": ["eq", "$input.name", "command.graph.without-entry"],
+      "then": ["cmd.graph.build-tree"],
+      "catch": ["cmd.notify"]
     }
   },
   "events": {

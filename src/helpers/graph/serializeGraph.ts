@@ -27,8 +27,10 @@ export const serializeGraph = (graph: GraphModel): GraphConfig => {
 
   const entrypoints: Record<string, string> = {}
   for (const node of graph.nodes) {
-    for (const name of node.entrypointNames) {
-      entrypoints[name] = node.caption
+    if (node.kind === 'entrypoint' && node.entrypoint) {
+      const { name, target } = node.entrypoint
+
+      entrypoints[name] = target
     }
   }
 

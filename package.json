@@ -13,9 +13,11 @@
   "dependencies": {
     "@elysiajs/static": "^1.4.10",
     "elysia": "^1.4.30",
+    "entitymate": "^0.4.0",
     "loomel": "^0.7.2",
     "nanoid": "^6.0.1",
-    "slapflow": "^1.5.1"
+    "objwalk": "^1.7.0",
+    "slapflow": "^2.3.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",

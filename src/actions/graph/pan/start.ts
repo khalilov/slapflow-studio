@@ -9,20 +9,20 @@ export const start: Action<Context> = ({ context, input }) => {
   const { camera, playground, selectedNodeId, tree } = context
   const nodeEl = target instanceof Element ? target.closest<HTMLElement>('[data-node-id]') : null
   const nodeId = nodeEl?.dataset.nodeId
+  const node = nodeId && tree ? tree.node(nodeId) : undefined
 
-  if (nodeId && tree) {
-    const node = tree.nodes[nodeId]
+  if (nodeId && node && tree) {
+    const previous = selectedNodeId ? tree.node(selectedNodeId) : undefined
 
-    if (node) {
-      const selected = selectedNodeId ? tree.nodes[selectedNodeId] : undefined
+    set(context, 'selectedNodeId', nodeId)
+    set(context, 'selected', { kind: node.kind, ref: nodeRef(node), id: node.sourceId })
+    set(context, 'dragging', { nodeId, startX: x, startY: y, nodeX: node.x, nodeY: node.y })
 
-      set(context, 'selectedNodeId', nodeId)
-      set(context, 'selected', { kind: node.kind, ref: nodeRef(node), id: node.id })
-      selected?.update?.()
-      set(context, 'dragging', { nodeId, startX: x, startY: y, nodeX: node.x, nodeY: node.y })
-      node.update?.()
-      return
+    if (previous) {
+      tree.invalidateNode(previous.id)
     }
+    tree.invalidateNode(node.id)
+    return
   }
 
   playground?.root.set({ className: cn(['playground.base', 'playground._panning']) })

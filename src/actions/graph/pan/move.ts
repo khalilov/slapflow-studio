@@ -8,22 +8,19 @@ export const move: Action<Context> = ({ context, input }) => {
   const { camera, drag, dragging, tree } = context
 
   if (dragging && tree) {
-    const node = tree.nodes[dragging.nodeId]
+    const node = tree.node(dragging.nodeId)
 
     if (node) {
       const { zoom } = camera
-
-      node.x = dragging.nodeX + (x - dragging.startX) / zoom
-      node.y = dragging.nodeY + (y - dragging.startY) / zoom
-      nodeSnap(node)
-      for (const item of new Set([node, ...node.siblings])) {
-        item.update?.()
+      const position = {
+        x: dragging.nodeX + (x - dragging.startX) / zoom,
+        y: dragging.nodeY + (y - dragging.startY) / zoom,
       }
-    }
-    return
-  }
 
-  if (drag?.active) {
+      nodeSnap(position)
+      tree.moveNode(node.id, position.x, position.y)
+    }
+  } else if (drag?.active) {
     set(context, 'camera.x', drag.camX + (x - drag.startX))
     set(context, 'camera.y', drag.camY + (y - drag.startY))
   }

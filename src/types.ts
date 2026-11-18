@@ -15,7 +15,8 @@ export type Context = {
   drag?: { active: boolean; startX: number; startY: number; camX: number; camY: number }
   dragging?: { nodeId: string; startX: number; startY: number; nodeX: number; nodeY: number }
   selectedNodeId?: string
-  tree?: GraphTree
+  showWithoutEntry?: boolean
+  tree?: Tree
   playground?: {
     root: App<HTMLElement>
     world: App<HTMLElement>
@@ -28,6 +29,7 @@ export type Context = {
 export type EditorCommand = {
   name: string
   type?: 'command'
+  checked?: boolean
   original?: string
   config?: GraphConfig
 }
@@ -41,7 +43,7 @@ export type Control =
   | { kind: 'open'; caption: string }
   | { kind: 'file' }
 
-export type EdgeKind = 'then' | 'catch' | 'event' | 'entrypoint'
+export type EdgeKind = 'then' | 'catch' | 'entrypoint'
 
 export type GraphNode = {
   id: string
@@ -49,10 +51,7 @@ export type GraphNode = {
   kind: NodeKind
   x: number
   y: number
-  entrypointNames: string[]
-  busEntrypoints: string[]
   strategy?: Strategy
-  event?: { binding: string } & BusBinding
   entrypoint?: { name: string; target: string }
 }
 
@@ -69,7 +68,6 @@ export type GraphEdge = {
 export type GraphCacheNode = {
   parents: string[]
   children: string[]
-  graphIds: string[]
 }
 
 export type GraphCache = {
@@ -83,20 +81,75 @@ export type GraphModel = {
   events?: Record<string, BusBinding>
 }
 
-export type TreeItem = {
-  graphId: string
-  siblings: TreeItem[]
-  update?: () => void
+export type TreeNodeRow = {
+  id: string
+  sourceId: string
+  parentId?: string
+  rootId: string
+  depth: number
+  x: number
+  y: number
+  caption: string
+  kind: NodeKind
+  strategy?: Strategy
+  entrypoint?: { name: string; target: string }
+  entrypointTarget?: boolean
 }
 
-export type TreeNode = GraphNode & TreeItem
-export type TreeEdge = GraphEdge & TreeItem
-export type TreeLabel = TreeItem & { edgeId: string }
+export type TreeEdgeRow = {
+  id: string
+  kind: EdgeKind
+  from: string
+  to: string
+  index: number
+  when?: ConditionExpression
+  props?: Props
+}
 
-export type GraphTree = {
-  nodes: Record<string, TreeNode>
-  edges: Record<string, TreeEdge>
-  labels: Record<string, TreeLabel>
+export type TreeNode = TreeNodeRow & {
+  readonly parent?: TreeNode
+  readonly children: readonly TreeNode[]
+}
+
+export type TreeEdge = TreeEdgeRow & {
+  readonly fromNode: TreeNode
+  readonly toNode: TreeNode
+}
+
+export type TreeBounds = {
+  minX: number
+  minY: number
+  maxX: number
+  maxY: number
+}
+
+export type TreeOptions = {
+  withoutEntry?: boolean
+}
+
+export type TreeLayoutOptions = {
+  vGap?: number
+  rootGap?: number
+}
+
+export type Tree = {
+  roots(): readonly TreeNode[]
+  nodes(): readonly TreeNode[]
+  edges(): readonly TreeEdge[]
+  node(id: string): TreeNode | undefined
+  edge(id: string): TreeEdge | undefined
+  children(id: string): readonly TreeNode[]
+  edgesOfNode(id: string): readonly TreeEdge[]
+  duplicatesOf(sourceId: string): readonly TreeNode[]
+  moveNode(id: string, x: number, y: number): void
+  layout(options?: TreeLayoutOptions): void
+  bounds(): TreeBounds | undefined
+  bindNode(id: string, update: () => void): () => void
+  bindEdge(id: string, update: () => void): () => void
+  invalidateNode(id: string): void
+  invalidateEdge(id: string): void
+  invalidateAll(): void
+  dispose(): void
 }
 
 export type PointerInput = {

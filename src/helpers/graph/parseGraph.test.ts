@@ -9,6 +9,9 @@ const config = {
     b: { fn: 'run', then: ['c'] },
     c: { fn: 'run', then: ['a'] },
   },
+  events: {
+    '[bus] editor.command': { entrypoint: 'start' },
+  },
 } as unknown as GraphConfig
 
 test('parseGraph assigns nanoid ids with captions and a transitive cache', () => {
@@ -26,4 +29,16 @@ test('parseGraph assigns nanoid ids with captions and a transitive cache', () =>
   expect(new Set(cache.children)).toEqual(new Set([b.id, c.id]))
   expect(cache.children).not.toContain(a.id)
   expect(cache.parents).toContain(c.id)
+})
+
+test('parseGraph builds entrypoint nodes and keeps bindings out of the graph', () => {
+  const model = parseGraph(config, {})
+  const entry = model.nodes.find(({ kind }) => kind === 'entrypoint')!
+  const target = model.nodes.find(({ caption }) => caption === 'a')!
+  const edge = model.edges.find(({ kind }) => kind === 'entrypoint')!
+
+  expect(model.nodes.some((node) => 'event' in node)).toBe(false)
+  expect(entry.entrypoint).toEqual({ name: 'start', target: 'a' })
+  expect(edge.to).toBe(target.id)
+  expect(model.events).toEqual(config.events)
 })

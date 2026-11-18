@@ -14,6 +14,7 @@ export const CLASSNAMES = {
   muted: 'muted',
   hidden: 'hidden',
   button: 'button',
+  checkbox: 'checkbox',
   close: 'close',
   field: {
     base: 'field',
@@ -22,8 +23,12 @@ export const CLASSNAMES = {
   },
   badge: {
     base: 'badge',
-    row: 'badge-row',
     _mode: 'badge--mode',
+  },
+  transition: {
+    list: 'transition-list',
+    row: 'transition-row',
+    condition: 'transition-condition',
   },
   code: 'code',
   playground: {
@@ -47,8 +52,8 @@ export const CLASSNAMES = {
       _parallel: 'node-meta-mode--parallel',
     },
     metaProps: 'node-meta-props',
-    _event: 'node--event',
     _entrypoint: 'node--entrypoint',
+    _entrypointTarget: 'node--entrypoint-target',
     _strategy: 'node--strategy',
     _selected: 'node--selected',
     _dragging: 'node--dragging',

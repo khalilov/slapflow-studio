@@ -11,7 +11,8 @@ export const end: Action<Context> = ({ context }) => {
   }
   playground?.root.set({ className: cn(['playground.base']) })
   set(context, 'dragging', undefined)
+
   if (dragging && tree) {
-    tree.nodes[dragging.nodeId]?.update?.()
+    tree.invalidateNode(dragging.nodeId)
   }
 }

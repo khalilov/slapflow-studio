@@ -8,38 +8,29 @@ import { type Context } from '~/types'
 
 export const labels: Action<Context> = ({ context }) => {
   const { playground, tree } = context
-  const labels = playground?.labels
+  const host = playground?.labels
 
-  if (!labels || !tree) {
-    return
-  }
+  if (host && tree) {
+    const elements = tree.edges().flatMap((edge) => {
+      const { kind } = edge
+      const element = html('div', { props: { className: cn(['edge.label']) } })
+        .text(edge.when ? `when ${JSON.stringify(edge.when)}` : kind)
+        .style({ color: linkColor[kind] })
+      const update = () => {
+        const { mid } = edgeRoute(edge.fromNode, edge.toNode, kind)
+        const dimmed = isDimmed(context.highlight, edge.fromNode.sourceId, edge.toNode.sourceId)
 
-  const elements = Object.values(tree.labels).flatMap((label) => {
-    const edge = tree.edges[label.edgeId]
-
-    if (edge) {
-      const from = tree.nodes[edge.from]
-      const to = tree.nodes[edge.to]
-
-      if (from && to) {
-        const element = html('div', { props: { className: cn(['edge.label']) } })
-          .text(edge.when ? `when ${JSON.stringify(edge.when)}` : edge.kind)
-          .style({ color: linkColor[edge.kind] })
-
-        label.update = () => {
-          const { mid } = edgeRoute(from, to, edge.kind)
-
-          element.style({
-            transform: `translate(${mid.x}px, ${mid.y}px) translate(-50%, -100%)`,
-            opacity: isDimmed(context.highlight, from.id, to.id) ? '0.25' : '1',
-          })
-        }
-        label.update()
-        return [element]
+        element.style({
+          transform: `translate(${mid.x}px, ${mid.y}px) translate(-50%, -100%)`,
+          opacity: dimmed ? '0.25' : '1',
+        })
       }
-    }
-    return []
-  })
 
-  labels.replace(...elements)
+      tree.bindEdge(edge.id, update)
+      update()
+      return [element]
+    })
+
+    host.replace(...elements)
+  }
 }
